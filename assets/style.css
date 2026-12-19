@@ -212,3 +212,5 @@ details.kwtoc summary,details.kwedit summary{cursor:pointer;font-weight:700;font
 .ar.p{background:var(--bg);color:var(--ink);border-style:dashed}
 .ar.n{border-color:var(--rule);color:var(--mute);opacity:.55;text-decoration:line-through}
 .cov{font-size:14px;margin:8px 0;color:var(--ink)}.cov b{margin-right:6px}
+.rub2 th,.rub2 td{text-align:left!important;vertical-align:top}.rub2 tbody th{white-space:nowrap;font-weight:700;width:12em}
+.rub th,.rub td{text-align:left!important}

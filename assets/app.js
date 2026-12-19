@@ -157,8 +157,8 @@ function viewList() {
 const score = b => AREAS.reduce((s, [k]) => s + (b.areas[k] || 0), 0);
 /* 평가 점수: 교재 내용만. 100점 = 영역 범위 70 + AI 대응 30 */
 const RUBRIC = [
-  ['다루는 내용', 70, `7개 영역(${AREAS.map(a => a[1]).join('·')})마다 다룸 2 · 일부 1 · 없음 0. 합(최대 ${AMAX}) ÷ ${AMAX} × 70`],
-  ['AI 교육', 30, '책 전체가 AI 30 · AI 장/절 있음 22.5 · 제목에 AI 15 · 소개에서 언급·AI를 읽기 주제로 7.5 · 없음 0']
+  ['다루는 내용', 70, `위 7개 영역 점수 합(최대 ${AMAX}점)을 70점으로 환산`],
+  ['AI 교육', 30, '책 전체가 AI 30 · AI 장/절 22.5 · 제목에 AI 15 · AI 언급 7.5 · 없음 0']
 ];
 const evalOf = b => {
   const area = Math.round(score(b) / AMAX * 70 * 10) / 10;
@@ -166,9 +166,9 @@ const evalOf = b => {
   return {area, ai: aiP, total: Math.round((area + aiP) * 10) / 10};
 };
 const rankOf = (b, key) => 1 + BOOKS.filter(x => evalOf(x)[key] > evalOf(b)[key]).length;
-const rubricHtml = () => `<p class="note"><b>영역 분류 근거</b>: 대학 교양 의사소통 교육의 세 기능(읽기·쓰기·말하기)에 기반 지식(어문 규범·연구 윤리)을 더함. 쓰기는 대학 국어 교재 대부분이 ‘글쓰기 과정 → 학술적 글 → 실용적 글’ 순서로 구성하므로 세 갈래로 나눔.</p>
-<table class="minet rub"><thead><tr><th>갈래</th><th>영역</th><th>판정에 쓰는 단원</th></tr></thead><tbody>${AREA_GROUPS.map(([g, ks, d]) => `<tr><th>${g}</th><td>${ks.map(k => AREAS.find(a => a[0] === k)[1]).join('<br>')}</td><td>${d}</td></tr>`).join('')}</tbody></table>
-<p class="note">판정: 장·절 단위로 다루면 ‘다룸’(2), 절 하나·부록·활동으로만 다루면 ‘일부’(1), 목차·출판사 소개에 없으면 ‘없음’(0).</p>
+const AREA_DESC = {read: '비판적 읽기, 요약, 읽기 자료', process: '주제 정하기, 개요, 단락, 고쳐 쓰기', academic: '보고서, 논문, 서평', practical: '자기소개서, 기획서', speak: '발표, 토론', norms: '맞춤법, 띄어쓰기, 문장', cite: '인용, 참고문헌, 표절'};
+const rubricHtml = () => `<p class="note">영역은 읽기·쓰기·말하기에 어문 규범과 연구 윤리를 더해 7개로 나눔. 장으로 다루면 2점, 일부만 다루면 1점, 없으면 0점.</p>
+<table class="minet rub2"><thead><tr><th>영역</th><th>보는 단원</th></tr></thead><tbody>${AREAS.map(([k, l]) => `<tr><th>${l}</th><td>${AREA_DESC[k]}</td></tr>`).join('')}</tbody></table>
 <table class="minet rub"><thead><tr><th>기준</th><th>배점</th><th>산정 방법</th></tr></thead><tbody>${RUBRIC.map(([a, p, d]) => `<tr><th>${a}</th><td>${p}</td><td>${d}</td></tr>`).join('')}</tbody></table>
 <p class="note">교재 내용(목차·출판사 소개)만으로 계산. 판매량·출간 연도·가격은 점수에 넣지 않음. 문장 수준이나 예문의 질은 평가 대상 아님.</p>`;
 const desc = (f) => (a, b) => (f(b) ?? -1) - (f(a) ?? -1);
@@ -220,7 +220,7 @@ function viewBook(b) {
     </dl>
   </section>
   <section class="sec"><h2>한눈에</h2><p>${esc(b.summary)}</p></section>
-  ${(() => { const e = evalOf(b); return `<section class="sec"><h2>평가 점수</h2><div><p class="evbig"><b>${e.total}</b>점 / 100 <small>30종 중 ${rankOf(b, 'total')}위</small></p><table class="minet"><tbody>${[['다루는 내용', e.area, 70], ['AI 교육', e.ai, 30]].map(([l, v, p]) => `<tr><th>${l}</th><td><span class="pbar"><i style="width:${100 * v / p}%"></i></span>${v} / ${p}</td></tr>`).join('')}</tbody></table><details open><summary class="note">산정 기준 (영역 분류 근거 포함)</summary>${rubricHtml()}</details></div></section>`; })()}
+  ${(() => { const e = evalOf(b); return `<section class="sec"><h2>평가 점수</h2><div><p class="evbig"><b>${e.total}</b>점 / 100 <small>30종 중 ${rankOf(b, 'total')}위</small></p><table class="minet"><tbody>${[['다루는 내용', e.area, 70], ['AI 교육', e.ai, 30]].map(([l, v, p]) => `<tr><th>${l}</th><td><span class="pbar"><i style="width:${100 * v / p}%"></i></span>${v} / ${p}</td></tr>`).join('')}</tbody></table><details><summary class="note">점수 기준 보기</summary>${rubricHtml()}</details></div></section>`; })()}
   <section class="sec"><h2>AI 대응</h2><div class="aibox"><strong>${a[0]}</strong>${esc(b.ai.note)}</div></section>
   <section class="sec"><h2>다루는 영역</h2><div>${cov}</div></section>
   <section class="sec"><h2>목차</h2><div><p class="note" style="margin-top:0">본문 구성: <b>${esc(b.structure)}</b></p>${tocHtml(b)}<p class="note">${b.tocNote ? esc(b.tocNote) : '교보문고·YES24 게재 목차 전체.'}</p></div></section>
@@ -315,8 +315,8 @@ function kwFindings() {
   return `
   <h2 class="h2s">평가 점수 (31종 모두 같은 기준)</h2>
   <p class="evbig"><b>${kwE.total}</b>점 / 100 <small>31종 중 ${kwRank}위</small></p>
-  <ul class="kwlist"><li><b>다루는 내용 (70점)</b>: 읽기·쓰기·말하기와 기반 지식을 7개 영역(${AREAS.map(a => a[1]).join(', ')})으로 나눠 교재가 얼마나 다루는가. 7개 모두 장으로 다루면 70점</li><li><b>AI 교육 (30점)</b>: AI 쓰는 법·윤리를 교재가 얼마나 가르치는가. AI 단원이 있으면 22.5점, 책 전체가 AI를 주제로 하면 30점</li></ul>
-  <details open><summary class="note">산정 기준 (영역 분류 근거 포함)</summary>${rubricHtml()}</details>
+  <p class="note">다루는 내용 70점 + AI 교육 30점. 판매량·가격·출간 연도는 넣지 않음.</p>
+  <details><summary class="note">점수 기준 보기</summary>${rubricHtml()}</details>
   <details class="kwtoc" open><summary>31종 점수 순위표</summary>
   <div class="scroll"><table class="minet"><thead><tr><th>순위</th><th>교재</th><th>다루는 내용 (70점)</th><th>AI 교육 (30점)</th><th>합계 (100점)</th></tr></thead><tbody>${rowsR}</tbody></table></div></details>
   <h2 class="h2s">한눈에 보기</h2>
@@ -451,7 +451,7 @@ addEventListener('claude:export', e => e.detail.setRows('#app', BOOKS.map(b => O
   목차: b.toc.map(t => t.trim()).join(' / '), 출처: b.sources.map(s => s.url).join(' ')
 }))));
 
-Promise.all(['data/books.json', 'data/excluded.json'].map(u => fetch(u + '?v=20261219j', {cache: 'no-cache'}).then(r => { if (!r.ok) throw new Error(u); return r.json(); })))
+Promise.all(['data/books.json', 'data/excluded.json'].map(u => fetch(u + '?v=20261219k', {cache: 'no-cache'}).then(r => { if (!r.ok) throw new Error(u); return r.json(); })))
   .then(([b, x]) => { BOOKS = b; EXCL = x; picks = picks.filter(byId); savePicks(); route(); })
   .catch(() => { $('#app').innerHTML = '<p class="empty">교재 데이터 불러오기 실패. 파일을 바로 열었다면 로컬 서버나 GitHub Pages로 열기 (README 참고).</p>'; });
 }
