@@ -131,25 +131,24 @@ function viewList() {
       <a href="#mine" class="kw"><b>강원대 교재와 비교</b><span>31종 순위, 강점, 겹치는 장</span></a>
     </div>
   </section>
-  <section class="filters" aria-label="검색과 분류">
-    <label class="fl" for="q">검색</label>
-    <div class="fv"><input id="q" type="search" placeholder="제목, 대학, 저자, 목차" value="${esc(st.q)}"></div>
+  <section class="lbar" aria-label="검색과 정렬">
+    <input id="q" type="search" placeholder="교재 이름, 대학, 저자, 목차로 찾기" value="${esc(st.q)}" aria-label="검색">
+      <select class="chip" id="sort" aria-label="정렬">
+        ${[['new', '최신순'], ['eval', '평가 점수 높은 순'], ['old', '오래된 순'], ['title', '제목 가나다순'], ['school', '대학 가나다순'], ['cover', '다루는 영역 많은 순'], ['pages', '쪽수 많은 순'], ['price', '정가 낮은 순'], ['yes', 'YES24 판매지수 높은 순'], ['ala', '알라딘 세일즈포인트 높은 순'], ['rev', '리뷰 많은 순']].map(([v, l]) => `<option value="${v}"${st.sort === v ? ' selected' : ''}>${l}</option>`).join('')}
+      </select>
+    <span id="count" class="count"></span>
+  </section>
+  <details class="more"${st.kind !== '전체' || st.focus !== '전체' || st.yr !== '전체' || st.ai !== '전체' || st.need.length ? ' open' : ''}><summary>조건으로 좁히기 <small>유형, 출간 연도, AI, 다루는 영역</small></summary>
+  <section class="filters" aria-label="분류">
     <span class="fl">유형</span><div class="fv">${chips('kind', ['전체', ...KINDS], st.kind, o => countBy('kind', o))}</div>
     <span class="fl">과목 성격</span><div class="fv">${chips('focus', ['전체', ...FOCUS], st.focus, o => countBy('focus', o))}</div>
     <span class="fl">출간</span><div class="fv">${chips('yr', ['전체', '2025~2026년', '2023~2024년', '2020~2022년'], st.yr)}</div>
     <span class="fl">AI</span><div class="fv">${chips('ai', ['전체', 'AI 단원 있음', 'AI 조금이라도', 'AI 없음'], st.ai)}</div>
     <span class="fl">꼭 다룰 영역</span><div class="fv">${AREAS.map(([k, l]) => `<button class="chip" data-need="${k}" aria-pressed="${st.need.includes(k)}">${l}</button>`).join('')}</div>
-    <span class="fl">정렬</span>
-    <div class="fv fv-end">
-      <select class="chip" id="sort" aria-label="정렬">
-        ${[['new', '최신순'], ['eval', '평가 점수 높은 순'], ['old', '오래된 순'], ['title', '제목 가나다순'], ['school', '대학 가나다순'], ['cover', '다루는 영역 많은 순'], ['pages', '쪽수 많은 순'], ['price', '정가 낮은 순'], ['yes', 'YES24 판매지수 높은 순'], ['ala', '알라딘 세일즈포인트 높은 순'], ['rev', '리뷰 많은 순']].map(([v, l]) => `<option value="${v}"${st.sort === v ? ' selected' : ''}>${l}</option>`).join('')}
-      </select>
-      <span id="count" class="count"></span>
-      <button class="btn reset" data-reset="1">조건 초기화</button>
-    </div>
-  </section>
+    <span class="fl"></span><div class="fv"><button class="btn reset" data-reset="1">조건 초기화</button></div>
+  </section></details>
   
-  <details class="excl"><summary>평가 점수 기준 (100점)</summary>${rubricHtml()}</details>
+
   <div class="list" id="list"></div>
   ${EXCL.length ? `<details class="excl"><summary>제외한 교재 ${EXCL.length}건과 이유</summary><ul>${EXCL.map(x => `<li><b>${esc(x.title)}</b> — ${esc(x.reason)}${x.url ? ` <a href="${esc(x.url)}" target="_blank" rel="noopener">출처</a>` : ''}</li>`).join('')}</ul></details>` : ''}`;
   drawCards();
@@ -665,7 +664,7 @@ addEventListener('claude:export', e => e.detail.setRows('#app', BOOKS.map(b => O
   목차: b.toc.map(t => t.trim()).join(' / '), 출처: b.sources.map(s => s.url).join(' ')
 }))));
 
-Promise.all(['data/books.json', 'data/excluded.json'].map(u => fetch(u + '?v=20261219r', {cache: 'no-cache'}).then(r => { if (!r.ok) throw new Error(u); return r.json(); })))
+Promise.all(['data/books.json', 'data/excluded.json'].map(u => fetch(u + '?v=20261219s', {cache: 'no-cache'}).then(r => { if (!r.ok) throw new Error(u); return r.json(); })))
   .then(([b, x]) => { BOOKS = b; EXCL = x; picks = picks.filter(byId); savePicks(); route(); })
   .catch(() => { $('#app').innerHTML = '<p class="empty">교재 데이터 불러오기 실패. 파일을 바로 열었다면 로컬 서버나 GitHub Pages로 열기 (README 참고).</p>'; });
 }
