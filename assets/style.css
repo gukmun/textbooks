@@ -364,3 +364,16 @@ details.more>summary::before{content:"＋ ";color:var(--slate)}
 details.more[open]>summary::before{content:"－ "}
 details.more>summary small{font-weight:400;color:var(--mute);margin-left:8px}
 details.more .filters{border:0;padding-top:0}
+.kwfacts{display:grid;grid-template-columns:5em 1fr;gap:8px 16px;margin:18px 0 0;font-size:15.5px;max-width:760px}
+.kwfacts dt{color:var(--mute);font-weight:600}
+.kwfacts dd{margin:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+@media(max-width:700px){.kwfacts dd{white-space:normal}}
+.rankt{table-layout:auto}
+.rankt thead th{min-width:0;white-space:nowrap}
+.rankt th:nth-child(2),.rankt td:nth-child(2),.rankt tbody th{width:auto;min-width:320px}
+.rankt td:nth-child(1){width:3em;text-align:center}
+.rankt thead th:nth-child(1){text-align:center}
+.rankt td:nth-child(n+3),.rankt thead th:nth-child(n+3){text-align:right;width:8.5em;font-variant-numeric:tabular-nums}
+.rankt tbody th a{font-weight:600}
+.rankt tbody th small{display:block;color:var(--mute);font-weight:400}
+.minet td:nth-child(2){width:auto}

@@ -322,7 +322,7 @@ function kwFindings() {
   <p class="note">국어 7개 영역 70점, 학습 활동과 과제 10점, AI 글쓰기 20점.</p>
   <details><summary class="note">점수 기준 보기</summary>${rubricHtml()}</details>
   <details class="kwtoc" open><summary>31종 점수 순위표</summary>
-  <div class="scroll"><table class="minet"><thead><tr><th>순위</th><th>교재</th><th>국어 7개 영역 (70점)</th><th>학습 활동, 과제 (10점)</th><th>AI 글쓰기 (20점)</th><th>합계 (100점)</th></tr></thead><tbody>${rowsR}</tbody></table></div></details>
+  <div class="scroll"><table class="minet rankt"><thead><tr><th>순위</th><th>교재</th><th>국어 7개 영역 (70점)</th><th>학습 활동, 과제 (10점)</th><th>AI 글쓰기 (20점)</th><th>합계 (100점)</th></tr></thead><tbody>${rowsR}</tbody></table></div></details>
   <h2 class="h2s">한눈에 보기</h2>
   <ul class="kwlist">
     <li><b>영역</b>: 7개 영역을 모두 장 단위로 다룸. 30종 중 7개 모두 ‘다룸’인 교재 ${all6}권. 6개 ‘다룸’인 교재 ${five.length}권(${five.map(link).join(', ')})</li>
@@ -349,10 +349,13 @@ function viewMine() {
   <section class="cmphead">
     <h1>강원대 교재와 비교</h1>
     <p class="kwtitle">『${esc(KW.title)}』 <span>${esc(KW.subtitle)}</span></p>
-    <ul class="lead">
-      <li>${esc(KW.authors)} · ${esc(KW.version)}</li>
-      <li>${esc(KW.structure)} · ${KW.pages}쪽 · ${esc(KW.aiText)}</li>
-    </ul>
+    <dl class="kwfacts">
+      <dt>지은이</dt><dd>남기택, 최도식, 김영일 (강원대학교 자유전공학부)</dd>
+      <dt>원고</dt><dd>2026년 12월 19일</dd>
+      <dt>구성</dt><dd>5부 21장, 부록 5 (${KW.pages}쪽)</dd>
+      <dt>AI</dt><dd>AI 전용 3장(2장, 17장, 18장), 모든 장에 AI 연계 활동</dd>
+      <dt>과제</dt><dd>과제마다 AI 사용 수준 표시 (사용 불가, 보조 허용, 적극 활용)</dd>
+    </dl>
     <p style="margin:14px 0 0"><a class="btn" href="#plan-kw">15주 강의계획서 초안</a> <a class="btn" href="#glance">31종 지도표에서 보기</a></p>
   </section>
   <div id="kwFind">${kwFindings()}</div>
@@ -664,7 +667,7 @@ addEventListener('claude:export', e => e.detail.setRows('#app', BOOKS.map(b => O
   목차: b.toc.map(t => t.trim()).join(' / '), 출처: b.sources.map(s => s.url).join(' ')
 }))));
 
-Promise.all(['data/books.json', 'data/excluded.json'].map(u => fetch(u + '?v=20261219s', {cache: 'no-cache'}).then(r => { if (!r.ok) throw new Error(u); return r.json(); })))
+Promise.all(['data/books.json', 'data/excluded.json'].map(u => fetch(u + '?v=20261219t', {cache: 'no-cache'}).then(r => { if (!r.ok) throw new Error(u); return r.json(); })))
   .then(([b, x]) => { BOOKS = b; EXCL = x; picks = picks.filter(byId); savePicks(); route(); })
   .catch(() => { $('#app').innerHTML = '<p class="empty">교재 데이터 불러오기 실패. 파일을 바로 열었다면 로컬 서버나 GitHub Pages로 열기 (README 참고).</p>'; });
 }
