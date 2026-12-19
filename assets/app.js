@@ -295,7 +295,7 @@ const KW = {
   evidence: {process: '7장 문장 다듬기와 고쳐 쓰기 · 8장 글의 구상과 개요 · 12장 글의 기술 양식', read: '9장 자료와 매체 읽기 · 10장 비판적 읽기 · 11장 요약과 논평', speak: '19장 발표 · 20장 토론', norms: '4~7장 맞춤법·띄어쓰기·표준어·문장', cite: '3장 글쓰기의 윤리: 인용과 표절', academic: '13장 논증하는 글 · 14장 학술 보고서 · 15장 서평과 비평문', practical: '16장 성찰 에세이와 자기소개서 · 21장 정책 제안서'},
   toc: ['머리말', '들어가며: 대학에서 읽고 쓰고 말한다는 것', '제1부 AI 시대의 교양과 글쓰기', ' 1장 글쓰기는 왜 필요한가', ' 2장 생성형 AI의 이해와 윤리', ' 3장 글쓰기의 윤리: 인용과 표절', '제2부 대학 글쓰기의 기초', ' 4장 한글 맞춤법의 원리: 소리와 형태', ' 5장 헷갈리는 말과 띄어쓰기', ' 6장 표준어, 외래어 표기, 문장 부호', ' 7장 문장 다듬기와 고쳐 쓰기', '제3부 글의 구상과 자료 활용', ' 8장 글의 구상과 개요', ' 9장 자료와 매체 읽기', ' 10장 비판적 읽기', ' 11장 요약과 논평', '제4부 학술적 글쓰기의 실제', ' 12장 글의 기술 양식과 설명하는 글', ' 13장 논증하는 글', ' 14장 학술 보고서', ' 15장 서평과 비평문', ' 16장 성찰 에세이와 자기소개서', ' 17장 AI와 함께 과제 쓰기', ' 18장 AI로 고치고 평가받기', '제5부 프레젠테이션과 발표', ' 19장 발표', ' 20장 토론', ' 21장 글쓰기 프로젝트: AI와 함께 푸는 우리 지역 문제', '부록', ' 부록 1. 자주 틀리는 표기 모음', ' 부록 2. 평가 기준표', ' 부록 3. 활동지', ' 부록 4. 정답과 해설', ' 부록 5. 참고문헌']
 };
-const kwBook = () => ({tasks: 2, tasksNote: '모든 장에 ‘AI 연계 활동’, 부록 활동지·평가 기준표·정답과 해설.', id: 'kw', href: '#mine', title: KW.title, edition: '집필 중 원고', date: '2026-12-19', school: '강원대학교', publisher: '', structure: KW.structure, pages: +mine.pages || KW.pages, price: mine.price ? nf(+String(mine.price).replace(/[^0-9]/g, '')) + '원' : '정가 미정', usedAt: '강원대학교 (집필 중)', kind: '대학 교재', focus: '글쓰기+말하기', ai: {level: mine.ai}, areas: {...mine.areas}, summary: '남기택·최도식·김영일 지음. ' + KW.aiText + '.', market: null, toc: KW.toc});
+const kwBook = () => ({tasks: 2, tasksNote: '모든 장에 ‘AI 연계 활동’, 부록 활동지·평가 기준표·정답과 해설.', id: 'kw', href: '#mine', title: KW.title, edition: '집필 중 원고', date: '2026-12-19', school: '강원대학교 삼척캠퍼스', publisher: '', structure: KW.structure, pages: +mine.pages || KW.pages, price: mine.price ? nf(+String(mine.price).replace(/[^0-9]/g, '')) + '원' : '정가 미정', usedAt: '강원대학교 삼척캠퍼스 (집필 중)', kind: '대학 교재', focus: '글쓰기+말하기', ai: {level: mine.ai}, areas: {...mine.areas}, summary: '남기택·최도식·김영일 지음. ' + KW.aiText + '.', market: null, toc: KW.toc});
 const kwMine = () => ({title: KW.title, pages: String(KW.pages), price: KW.price, chapters: String(KW.chapters), ai: KW.ai, areas: {...KW.areas}});
 let mine = null;
 try { mine = JSON.parse(localStorage.getItem('gy-mine-kw3') || 'null'); } catch (e) {}
@@ -425,12 +425,12 @@ const UNI = {
   '성신여자대학교': [37.5911, 127.0221], '서강대학교': [37.5509, 126.941], '홍익대학교 세종캠퍼스': [36.6213, 127.2875],
   '국민대학교': [37.6107, 126.9971], '건국대학교 글로컬캠퍼스': [36.9727, 127.8724], '경북대학교': [35.8889, 128.6104],
   '경희대학교': [37.5966, 127.0518], '중앙대학교': [37.5049, 126.957], '가톨릭관동대학교': [37.738, 128.877],
-  '강원대학교': [37.8692, 127.7449]
+  '강원대학교 삼척캠퍼스': [37.452, 129.163]
 };
 const REGION = {
   '서울': ['서울대학교', '서울과학기술대학교', '한양대학교', '성신여자대학교', '서강대학교', '국민대학교', '경희대학교', '중앙대학교'],
   '경기·인천': ['경기대학교', '한경국립대학교', '인천대학교'],
-  '강원': ['강원대학교', '가톨릭관동대학교'],
+  '강원': ['강원대학교 삼척캠퍼스', '가톨릭관동대학교'],
   '충청': ['충남대학교', '충북대학교', '홍익대학교 세종캠퍼스', '건국대학교 글로컬캠퍼스'],
   '경상': ['경북대학교', '울산대학교', '부산외국어대학교', '동서대학교'],
   '전라': ['호남대학교']
@@ -443,21 +443,21 @@ function mapHtml() {
   const by = {};
   BOOKS.forEach(b => { if (b.school && UNI[b.school]) (by[b.school] = by[b.school] || []).push(b); });
   const pts = Object.entries(UNI).map(([u, ll]) => {
-    const [x, y] = proj(ll), bs = by[u] || [], kw = u === '강원대학교';
+    const [x, y] = proj(ll), bs = by[u] || [], kw = u === '강원대학교 삼척캠퍼스';
     if (!bs.length && !kw) return '';
     const r = kw ? 9 : 5 + bs.length * 2;
-    const tip = kw ? '강원대학교: AI 시대의 대학 국어 (집필 중)' : `${u}: ${bs.map(b => b.title).join(', ')}`;
-    return `<a href="${kw ? '#mine' : '#b-' + esc(bs[0].id)}" class="mpt${kw ? ' kw' : ''}" data-u="${esc(u)}"><circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${r}"><title>${esc(tip)}</title></circle></a>`;
+    const tip = kw ? '강원대학교 삼척캠퍼스: AI 시대의 대학 국어 (집필 중)' : `${u}: ${bs.map(b => b.title).join(', ')}`;
+    return `<a href="${kw ? '#mine' : '#b-' + esc(bs[0].id)}" class="mpt${kw ? ' kw' : ''}" data-u="${esc(u)}">${kw ? `<circle class="pulse" cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="16"/>` : ''}<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${r}"><title>${esc(tip)}</title></circle>${kw ? `<text x="${(x - 14).toFixed(1)}" y="${(y + 4).toFixed(1)}" text-anchor="end">강원대 삼척캠퍼스</text>` : ''}</a>`;
   }).join('');
   const side = Object.entries(REGION).map(([rg, us]) => `<div class="rg"><h4>${rg}</h4><ul>${us.map(u => {
-    if (u === '강원대학교') return `<li class="kw" data-u="${esc(u)}"><b>강원대학교</b><a href="#mine">AI 시대의 대학 국어 (집필 중)</a></li>`;
+    if (u === '강원대학교 삼척캠퍼스') return `<li class="kw" data-u="${esc(u)}"><b>강원대학교 삼척캠퍼스</b><a href="#mine">AI 시대의 대학 국어 (집필 중)</a></li>`;
     const bs = by[u] || []; if (!bs.length) return '';
     return `<li data-u="${esc(u)}"><b>${esc(u)}</b>${bs.map(b => `<a href="#b-${esc(b.id)}">${esc(fullTitle(b))}</a>`).join('')}</li>`;
   }).join('')}</ul></div>`).join('');
   return `<div class="mapwrap"><svg class="kmap" viewBox="${KMAP.viewBox}" role="img" aria-label="교재를 펴낸 대학 지도">
     ${KMAP.paths.map(([id, d]) => `<path d="${d}"/>`).join('')}${pts}</svg>
     <div class="mapside">${side}</div></div>
-  <p class="note">점 크기 = 그 대학 교재 수. 빨간 점 = 강원대. 대학 출판·편찬 교재만 표시(시중 교재 제외). 지도: svg-maps(CC BY 4.0).</p>`;
+  <p class="note">점 크기 = 그 대학 교재 수. 빨간 점 = 강원대학교 삼척캠퍼스(집필 중인 교재). 대학 출판·편찬 교재만 표시(시중 교재 제외). 지도: svg-maps(CC BY 4.0).</p>`;
 }
 
 function heatHtml() {
@@ -473,7 +473,7 @@ function heatHtml() {
   const cnt = k => BOOKS.filter(b => (k === 'ai' ? ai(b)[2] >= 3 : k === 'tasks' ? b.tasks === 2 : b.areas[k] === 2)).length;
   const head = `<tr><th class="hb">교재 <small>(열 이름을 누르면 정렬)</small></th>${cols.map(([k, l]) => `<th><button class="hs${sk === k ? ' on' : ''}" data-heat="${k}">${l}</button></th>`).join('')}<th><button class="hs${sk === 'total' ? ' on' : ''}" data-heat="total">점수</button></th></tr>
   <tr class="hcnt"><td>30종 중 ‘다룸’</td>${cols.map(([k]) => `<td>${cnt(k)}</td>`).join('')}<td></td></tr>`;
-  const rows = all.map(({b, e}) => `<tr${b.id === 'kw' ? ' class="kwrow"' : ''}><th class="hb"><a href="${b.id === 'kw' ? '#mine' : '#b-' + esc(b.id)}">${esc(b.id === 'kw' ? '강원대 『AI 시대의 대학 국어』' : b.title)}</a><small>${esc(b.id === 'kw' ? '강원대 (집필 중)' : who(b))}</small></th>${cols.map(([k]) => {
+  const rows = all.map(({b, e}) => `<tr${b.id === 'kw' ? ' class="kwrow"' : ''}><th class="hb"><a href="${b.id === 'kw' ? '#mine' : '#b-' + esc(b.id)}">${esc(b.id === 'kw' ? '강원대 『AI 시대의 대학 국어』' : b.title)}</a><small>${esc(b.id === 'kw' ? '강원대 삼척캠퍼스 (집필 중)' : who(b))}</small></th>${cols.map(([k]) => {
     if (k === 'ai') { const v = ai(b)[2]; return `<td class="${aiCls(v)}" title="${ai(b)[0]}">${aiTxt(v)}</td>`; }
     const v = k === 'tasks' ? (b.tasks || 0) : (b.areas[k] || 0);
     return `<td class="${lvCls(v)}" title="${['없음', '일부', '다룸'][v]}"></td>`;
@@ -521,7 +521,7 @@ function findHtml(q) {
   const total = res.reduce((s, r) => s + r.hits.length, 0);
   if (!res.length) return `<p class="fsum">‘${esc(q)}’: 31종 목차에 없음.</p>`;
   return `<p class="fsum">‘${esc(q)}’: <b>${res.length}</b>종 목차에서 <b>${total}</b>개 항목</p>
-  <div class="fres">${res.map(({b, hits}) => `<article${b.id === 'kw' ? ' class="kw"' : ''}><h3><a href="${b.id === 'kw' ? '#mine' : '#b-' + esc(b.id)}">${esc(b.id === 'kw' ? '강원대 『AI 시대의 대학 국어』' : fullTitle(b))}</a> <small>${esc(b.id === 'kw' ? '강원대 (집필 중)' : who(b))} · ${hits.length}곳</small></h3>
+  <div class="fres">${res.map(({b, hits}) => `<article${b.id === 'kw' ? ' class="kw"' : ''}><h3><a href="${b.id === 'kw' ? '#mine' : '#b-' + esc(b.id)}">${esc(b.id === 'kw' ? '강원대 『AI 시대의 대학 국어』' : fullTitle(b))}</a> <small>${esc(b.id === 'kw' ? '강원대 삼척캠퍼스 (집필 중)' : who(b))} · ${hits.length}곳</small></h3>
     <ul>${hits.map(h => `<li>${h.par ? `<span class="par">${esc(h.par)} ›</span> ` : ''}${hl(h.t)}</li>`).join('')}</ul></article>`).join('')}</div>`;
 }
 function viewFind() {
@@ -665,7 +665,7 @@ addEventListener('claude:export', e => e.detail.setRows('#app', BOOKS.map(b => O
   목차: b.toc.map(t => t.trim()).join(' / '), 출처: b.sources.map(s => s.url).join(' ')
 }))));
 
-Promise.all(['data/books.json', 'data/excluded.json'].map(u => fetch(u + '?v=20261219q', {cache: 'no-cache'}).then(r => { if (!r.ok) throw new Error(u); return r.json(); })))
+Promise.all(['data/books.json', 'data/excluded.json'].map(u => fetch(u + '?v=20261219r', {cache: 'no-cache'}).then(r => { if (!r.ok) throw new Error(u); return r.json(); })))
   .then(([b, x]) => { BOOKS = b; EXCL = x; picks = picks.filter(byId); savePicks(); route(); })
   .catch(() => { $('#app').innerHTML = '<p class="empty">교재 데이터 불러오기 실패. 파일을 바로 열었다면 로컬 서버나 GitHub Pages로 열기 (README 참고).</p>'; });
 }
