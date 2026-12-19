@@ -183,3 +183,14 @@ table.mkt td small,.facts small{color:var(--mute);font-size:13px}
 .c-facts{align-content:start}
 .card .dots small{flex-basis:100%;margin:4px 0 0}
 .card .tags{align-content:start}
+.kwtitle{font-size:22px;font-weight:700;margin:10px 0 0}
+.kwtitle span{font-size:16px;font-weight:400;color:var(--mute);margin-left:6px}
+.kwlist{padding-left:1.2em;max-width:90ch}
+.kwlist li{margin:6px 0;line-height:1.6}
+.ev{color:var(--mute);font-size:12.5px}
+details.kwtoc,details.kwedit{margin:24px 0;border-top:1px solid var(--rule);padding-top:12px}
+details.kwtoc summary,details.kwedit summary{cursor:pointer;font-weight:700;font-size:17px}
+.evs{font-weight:700;color:var(--ink)}
+.evbig{font-size:16px;margin:4px 0 12px}.evbig b{font-size:32px}.evbig small{color:var(--mute);margin-left:8px}
+.kwrow th,.kwrow td{background:var(--soft,#f3f3ef);font-weight:700}
+.rub td:nth-child(2){text-align:center}
