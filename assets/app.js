@@ -157,20 +157,20 @@ function viewList() {
 const score = b => AREAS.reduce((s, [k]) => s + (b.areas[k] || 0), 0);
 /* 평가 점수: 교재 내용만. 100점 = 영역 범위 70 + AI 대응 30 */
 const RUBRIC = [
-  ['다루는 내용', 70, `위 7개 영역 점수 합(최대 ${AMAX}점)을 70점으로 환산`],
-  ['AI 교육', 30, '책 전체가 AI 30 · AI 장/절 22.5 · 제목에 AI 15 · AI 언급 7.5 · 없음 0']
+  ['국어 7개 영역', 70, `위 7개 영역 점수 합(최대 ${AMAX}점)을 70점으로 환산`],
+  ['AI 글쓰기', 20, '책 전체가 AI 30 · AI 장/절 22.5 · 제목에 AI 15 · AI 언급 7.5 · 없음 0']
 ];
 const evalOf = b => {
   const area = Math.round(score(b) / AMAX * 70 * 10) / 10;
-  const aiP = ai(b)[2] * 7.5;
-  return {area, ai: aiP, total: Math.round((area + aiP) * 10) / 10};
+  const aiP = ai(b)[2] * 5, task = (b.tasks || 0) * 5;
+  return {area, task, ai: aiP, total: Math.round((area + task + aiP) * 10) / 10};
 };
 const rankOf = (b, key) => 1 + BOOKS.filter(x => evalOf(x)[key] > evalOf(b)[key]).length;
 const AREA_DESC = {read: '비판적 읽기, 요약, 읽기 자료', process: '주제 정하기, 개요, 단락, 고쳐 쓰기', academic: '보고서, 논문, 서평', practical: '자기소개서, 기획서', speak: '발표, 토론', norms: '맞춤법, 띄어쓰기, 문장', cite: '인용, 참고문헌, 표절'};
-const rubricHtml = () => `<p class="note">영역은 읽기·쓰기·말하기에 어문 규범과 연구 윤리를 더해 7개로 나눔. 장으로 다루면 2점, 일부만 다루면 1점, 없으면 0점.</p>
-<table class="minet rub2"><thead><tr><th>영역</th><th>보는 단원</th></tr></thead><tbody>${AREAS.map(([k, l]) => `<tr><th>${l}</th><td>${AREA_DESC[k]}</td></tr>`).join('')}</tbody></table>
-<table class="minet rub"><thead><tr><th>기준</th><th>배점</th><th>산정 방법</th></tr></thead><tbody>${RUBRIC.map(([a, p, d]) => `<tr><th>${a}</th><td>${p}</td><td>${d}</td></tr>`).join('')}</tbody></table>
-<p class="note">교재 내용(목차·출판사 소개)만으로 계산. 판매량·출간 연도·가격은 점수에 넣지 않음. 문장 수준이나 예문의 질은 평가 대상 아님.</p>`;
+const rubricHtml = () => `<p class="note">9개 항목, 100점 만점. 교재 목차·출판사 소개로 판정. 판매량·가격·출간 연도는 넣지 않음.</p>
+<table class="minet rub2"><thead><tr><th>항목</th><th>보는 단원</th><th>배점</th></tr></thead><tbody>${AREAS.map(([k, l]) => `<tr><th>${l}</th><td>${AREA_DESC[k]}</td><td>10점 <small>(장으로 다룸 10 · 일부 5 · 없음 0)</small></td></tr>`).join('')}
+<tr><th>학습 활동·과제</th><td>연습문제, 실습 과제, 활동, 프로젝트, 활동지</td><td>10점 <small>(장마다·장 단위로 있음 10 · 일부·소개에서 언급 5 · 없음 0)</small></td></tr>
+<tr><th>AI 글쓰기</th><td>AI 활용법, AI 윤리, AI와 함께 쓰기</td><td>20점 <small>(책 전체가 AI 20 · AI 장/절 15 · 제목에 AI 10 · AI 언급 5 · 없음 0)</small></td></tr></tbody></table>`;
 const desc = (f) => (a, b) => (f(b) ?? -1) - (f(a) ?? -1);
 function sorter() {
   const tie = (a, b) => b.date.localeCompare(a.date) || a.title.localeCompare(b.title, 'ko');
@@ -220,7 +220,7 @@ function viewBook(b) {
     </dl>
   </section>
   <section class="sec"><h2>한눈에</h2><p>${esc(b.summary)}</p></section>
-  ${(() => { const e = evalOf(b); return `<section class="sec"><h2>평가 점수</h2><div><p class="evbig"><b>${e.total}</b>점 / 100 <small>30종 중 ${rankOf(b, 'total')}위</small></p><table class="minet"><tbody>${[['다루는 내용', e.area, 70], ['AI 교육', e.ai, 30]].map(([l, v, p]) => `<tr><th>${l}</th><td><span class="pbar"><i style="width:${100 * v / p}%"></i></span>${v} / ${p}</td></tr>`).join('')}</tbody></table><details><summary class="note">점수 기준 보기</summary>${rubricHtml()}</details></div></section>`; })()}
+  ${(() => { const e = evalOf(b); return `<section class="sec"><h2>평가 점수</h2><div><p class="evbig"><b>${e.total}</b>점 / 100 <small>30종 중 ${rankOf(b, 'total')}위</small></p><table class="minet"><tbody>${[['국어 7개 영역', e.area, 70], ['학습 활동·과제', e.task, 10], ['AI 글쓰기', e.ai, 20]].map(([l, v, p]) => `<tr><th>${l}</th><td><span class="pbar"><i style="width:${100 * v / p}%"></i></span>${v} / ${p}</td></tr>`).join('')}${b.tasksNote ? `<p class="note">학습 활동·과제: ${esc(b.tasksNote)}</p>` : ''}</tbody></table><details><summary class="note">점수 기준 보기</summary>${rubricHtml()}</details></div></section>`; })()}
   <section class="sec"><h2>AI 대응</h2><div class="aibox"><strong>${a[0]}</strong>${esc(b.ai.note)}</div></section>
   <section class="sec"><h2>다루는 영역</h2><div>${cov}</div></section>
   <section class="sec"><h2>목차</h2><div><p class="note" style="margin-top:0">본문 구성: <b>${esc(b.structure)}</b></p>${tocHtml(b)}<p class="note">${b.tocNote ? esc(b.tocNote) : '교보문고·YES24 게재 목차 전체.'}</p></div></section>
@@ -239,7 +239,8 @@ const ROWS = [
   ['사용처', b => esc(b.usedAt)],
   ['유형 · 성격', b => `${esc(b.kind)} · ${esc(b.focus)}`],
   ['출판사 · 출간일', b => `${esc(b.publisher)}<br>${esc(b.date)}`],
-  ['평가 점수', b => { const e = evalOf(b); return `<b>${e.total}점</b> (다루는 내용 ${e.area} · AI 교육 ${e.ai})`; }],
+  ['학습 활동·과제', b => `${['없음', '일부', '있음'][b.tasks || 0]}${b.tasksNote ? `<br><small>${esc(b.tasksNote)}</small>` : ''}`],
+  ['평가 점수', b => { const e = evalOf(b); return `<b>${e.total}점</b> (국어 영역 ${e.area} · 과제 ${e.task} · AI ${e.ai})`; }],
   ['본문 구성', b => esc(b.structure)],
   ['쪽수 · 정가', b => `${b.pages ? b.pages + '쪽' : '—'} · ${esc(b.price)}`],
   ['AI 대응', b => `<span class="lv y">${ai(b)[0]}</span><br>${esc(b.ai.note)}`],
@@ -290,7 +291,7 @@ const KW = {
   evidence: {process: '7장 문장 다듬기와 고쳐 쓰기 · 8장 글의 구상과 개요 · 12장 글의 기술 양식', read: '9장 자료와 매체 읽기 · 10장 비판적 읽기 · 11장 요약과 논평', speak: '19장 발표 · 20장 토론', norms: '4~7장 맞춤법·띄어쓰기·표준어·문장', cite: '3장 글쓰기의 윤리: 인용과 표절', academic: '13장 논증하는 글 · 14장 학술 보고서 · 15장 서평과 비평문', practical: '16장 성찰 에세이와 자기소개서 · 21장 정책 제안서'},
   toc: ['머리말', '들어가며: 대학에서 읽고 쓰고 말한다는 것', '제1부 AI 시대의 교양과 글쓰기', ' 1장 글쓰기는 왜 필요한가', ' 2장 생성형 AI의 이해와 윤리', ' 3장 글쓰기의 윤리: 인용과 표절', '제2부 대학 글쓰기의 기초', ' 4장 한글 맞춤법의 원리: 소리와 형태', ' 5장 헷갈리는 말과 띄어쓰기', ' 6장 표준어, 외래어 표기, 문장 부호', ' 7장 문장 다듬기와 고쳐 쓰기', '제3부 글의 구상과 자료 활용', ' 8장 글의 구상과 개요', ' 9장 자료와 매체 읽기', ' 10장 비판적 읽기', ' 11장 요약과 논평', '제4부 학술적 글쓰기의 실제', ' 12장 글의 기술 양식과 설명하는 글', ' 13장 논증하는 글', ' 14장 학술 보고서', ' 15장 서평과 비평문', ' 16장 성찰 에세이와 자기소개서', ' 17장 AI와 함께 과제 쓰기', ' 18장 AI로 고치고 평가받기', '제5부 프레젠테이션과 발표', ' 19장 발표', ' 20장 토론', ' 21장 글쓰기 프로젝트: AI와 함께 푸는 우리 지역 문제', '부록', ' 부록 1. 자주 틀리는 표기 모음', ' 부록 2. 평가 기준표', ' 부록 3. 활동지', ' 부록 4. 정답과 해설', ' 부록 5. 참고문헌']
 };
-const kwBook = () => ({id: 'kw', href: '#mine', title: KW.title, edition: '집필 중 원고', date: '2026-12-19', school: '강원대학교', publisher: '', structure: KW.structure, pages: +mine.pages || KW.pages, price: mine.price ? nf(+String(mine.price).replace(/[^0-9]/g, '')) + '원' : '정가 미정', usedAt: '강원대학교 (집필 중)', kind: '대학 교재', focus: '글쓰기+말하기', ai: {level: mine.ai}, areas: {...mine.areas}, summary: '남기택·최도식·김영일 지음. ' + KW.aiText + '.', market: null, toc: KW.toc});
+const kwBook = () => ({tasks: 2, tasksNote: '모든 장에 ‘AI 연계 활동’, 부록 활동지·평가 기준표·정답과 해설.', id: 'kw', href: '#mine', title: KW.title, edition: '집필 중 원고', date: '2026-12-19', school: '강원대학교', publisher: '', structure: KW.structure, pages: +mine.pages || KW.pages, price: mine.price ? nf(+String(mine.price).replace(/[^0-9]/g, '')) + '원' : '정가 미정', usedAt: '강원대학교 (집필 중)', kind: '대학 교재', focus: '글쓰기+말하기', ai: {level: mine.ai}, areas: {...mine.areas}, summary: '남기택·최도식·김영일 지음. ' + KW.aiText + '.', market: null, toc: KW.toc});
 const kwMine = () => ({title: KW.title, pages: String(KW.pages), price: KW.price, chapters: String(KW.chapters), ai: KW.ai, areas: {...KW.areas}});
 let mine = null;
 try { mine = JSON.parse(localStorage.getItem('gy-mine-kw3') || 'null'); } catch (e) {}
@@ -311,14 +312,14 @@ function kwFindings() {
   const kwB = kwBook(), kwE = evalOf(kwB);
   const all = [...BOOKS, kwB].sort((x, y) => evalOf(y).total - evalOf(x).total || (x.id === 'kw' ? -1 : 1));
   const kwRank = 1 + BOOKS.filter(b => evalOf(b).total > kwE.total).length;
-  const rowsR = all.map(b => { const e = evalOf(b), r = 1 + all.filter(x => evalOf(x).total > e.total).length; const nm = b.id === 'kw' ? '강원대 『AI 시대의 대학 국어』 (원고)' : `${link(b)} <small>${esc(who(b))}</small>`; return `<tr${b.id === 'kw' ? ' class="kwrow"' : ''}><td>${r}</td><th>${nm}</th><td>${e.area}</td><td>${e.ai}</td><td><b>${e.total}</b></td></tr>`; }).join('');
+  const rowsR = all.map(b => { const e = evalOf(b), r = 1 + all.filter(x => evalOf(x).total > e.total).length; const nm = b.id === 'kw' ? '강원대 『AI 시대의 대학 국어』 (원고)' : `${link(b)} <small>${esc(who(b))}</small>`; return `<tr${b.id === 'kw' ? ' class="kwrow"' : ''}><td>${r}</td><th>${nm}</th><td>${e.area}</td><td>${e.task}</td><td>${e.ai}</td><td><b>${e.total}</b></td></tr>`; }).join('');
   return `
   <h2 class="h2s">평가 점수 (31종 모두 같은 기준)</h2>
   <p class="evbig"><b>${kwE.total}</b>점 / 100 <small>31종 중 ${kwRank}위</small></p>
-  <p class="note">다루는 내용 70점 + AI 교육 30점. 판매량·가격·출간 연도는 넣지 않음.</p>
+  <p class="note">국어 7개 영역 70점 + 학습 활동·과제 10점 + AI 글쓰기 20점.</p>
   <details><summary class="note">점수 기준 보기</summary>${rubricHtml()}</details>
   <details class="kwtoc" open><summary>31종 점수 순위표</summary>
-  <div class="scroll"><table class="minet"><thead><tr><th>순위</th><th>교재</th><th>다루는 내용 (70점)</th><th>AI 교육 (30점)</th><th>합계 (100점)</th></tr></thead><tbody>${rowsR}</tbody></table></div></details>
+  <div class="scroll"><table class="minet"><thead><tr><th>순위</th><th>교재</th><th>국어 7개 영역 (70점)</th><th>학습 활동·과제 (10점)</th><th>AI 글쓰기 (20점)</th><th>합계 (100점)</th></tr></thead><tbody>${rowsR}</tbody></table></div></details>
   <h2 class="h2s">한눈에 보기</h2>
   <ul class="kwlist">
     <li><b>영역</b>: 7개 영역을 모두 장 단위로 다룸. 30종 중 7개 모두 ‘다룸’인 교재 ${all6}권. 6개 ‘다룸’인 교재 ${five.length}권(${five.map(link).join(', ')})</li>
@@ -451,7 +452,7 @@ addEventListener('claude:export', e => e.detail.setRows('#app', BOOKS.map(b => O
   목차: b.toc.map(t => t.trim()).join(' / '), 출처: b.sources.map(s => s.url).join(' ')
 }))));
 
-Promise.all(['data/books.json', 'data/excluded.json'].map(u => fetch(u + '?v=20261219k', {cache: 'no-cache'}).then(r => { if (!r.ok) throw new Error(u); return r.json(); })))
+Promise.all(['data/books.json', 'data/excluded.json'].map(u => fetch(u + '?v=20261219m', {cache: 'no-cache'}).then(r => { if (!r.ok) throw new Error(u); return r.json(); })))
   .then(([b, x]) => { BOOKS = b; EXCL = x; picks = picks.filter(byId); savePicks(); route(); })
   .catch(() => { $('#app').innerHTML = '<p class="empty">교재 데이터 불러오기 실패. 파일을 바로 열었다면 로컬 서버나 GitHub Pages로 열기 (README 참고).</p>'; });
 }
