@@ -8,15 +8,18 @@
 <meta name="description" content="2020년 이후 대학 교양국어·글쓰기 교재를 분석하고 나란히 비교합니다.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Noto+Serif+KR:wght@600;700&family=Noto+Sans+KR:wght@400;500;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="assets/style.css?v=20261219o">
+<link rel="stylesheet" href="assets/style.css?v=20261219p">
 </head>
 <body>
 <header class="top"><div class="wrap">
   <a class="brand" href="#list"><i></i>교양국어 교재 비교</a>
   <nav class="nav">
     <a href="#list" id="navList">교재 목록</a>
+    <a href="#glance" id="navGl">한눈에 보기</a>
+    <a href="#find" id="navFind">단원 찾기</a>
+    <a href="#reco" id="navReco">맞춤 추천</a>
     <a href="#compare" id="navCmp">나란히 비교 <b id="pickCount">0</b></a>
-    <a href="#mine" id="navMine">강원대 교재와 비교</a>
+    <a href="#mine" id="navMine" class="navkw">강원대 교재</a>
   </nav>
 </div></header>
 
@@ -24,11 +27,13 @@
   <p class="empty">교재 정보 불러오는 중…</p>
 </main>
 
-<footer><div class="wrap">
-  <p>대상: 2020년 1월 이후 출간된 대학생 대상 교양국어 교재(대학 글쓰기·사고와 표현·말하기), 그 수업에 쓰는 AI 글쓰기 교재·교수자용 참고서. 교보문고·YES24에서 ‘교재편찬위원회’, ‘대학 글쓰기’, ‘사고와 표현’, ‘AI 시대 대학 글쓰기’ 등으로 검색(2026년 12월 19일 기준).</p>
-  <p>서지(출판사, 출간일, 쪽수, 정가, ISBN)·목차: 교보문고·YES24 상품 페이지 원문. 판매 지표·리뷰: YES24·알라딘·교보문고 상품 페이지(2026년 12월 19일 확인). 정보 수정: data/books.json.</p>
+<footer><div class="wrap fgrid">
+  <div><h4>대상</h4><p>2020년 1월 이후 출간된 대학생 대상 교양국어 교재(대학 글쓰기, 사고와 표현, 말하기)와 그 수업용 AI 글쓰기 교재, 교수자용 참고서</p></div>
+  <div><h4>자료</h4><p>서지와 목차: 교보문고, YES24 상품 페이지 원문<br>판매 지표와 리뷰: YES24, 알라딘, 교보문고</p></div>
+  <div><h4>기준일</h4><p>2026년 12월 19일</p></div>
 </div></footer>
 
-<script src="assets/app.js?v=20261219o"></script>
+<script src="assets/korea-map.js?v=20261219p"></script>
+<script src="assets/app.js?v=20261219p"></script>
 </body>
 </html>

@@ -115,18 +115,20 @@ function viewList() {
   const n = BOOKS.length, aiN = BOOKS.filter(b => ai(b)[2] >= 3).length, newN = BOOKS.filter(b => yr(b) >= 2025).length, uniN = new Set(BOOKS.filter(b => b.school).map(b => b.school.split(' ')[0])).size;
   $('#app').innerHTML = `
   <section class="hero">
-    <h1>2020년 이후 교양국어 교재 ${n}종, 목차로 뜯어보고 나란히 비교하기</h1>
-    <ul class="lead">
-      <li>대상: 대학생 대상 교양국어(대학 글쓰기·사고와 표현·말하기) 교재</li>
-      <li>근거: 교보문고·YES24 원문 목차, 출판사 소개</li>
-      <li>시장 반응: YES24·알라딘·교보문고 판매 지표, 독자 리뷰</li>
-      <li>쓰는 법: 교재 클릭 → 상세 분석 / 최대 ${MAX}권 담기 → 표 비교 / ‘강원대 교재와 비교’에서 집필 중인 강원대 교재 대조</li>
-    </ul>
+    <p class="kicker">대학생 대상 교양국어 교재 · 2020년 이후 출간</p>
+    <h1>교양국어 교재 <em>${n}종</em>,<br>한눈에 비교</h1>
+    <p class="sub">서점 원문 목차와 출판사 소개로 분석. 강원대 교재(집필 중)와 같은 기준으로 견줌.</p>
     <div class="stats">
       <div><strong>${n}</strong>교재</div>
       <div><strong>${uniN}</strong>대학</div>
       <div class="hot"><strong>${aiN}</strong>AI 단원 있음</div>
-      <div><strong>${newN}</strong>2025년 이후 출간</div>
+      <div><strong>${newN}</strong>2025년 이후</div>
+    </div>
+    <div class="quick">
+      <a href="#glance"><b>한눈에 보기</b><span>영역 지도표, 판매 순위, 대학 지도</span></a>
+      <a href="#find"><b>단원 찾기</b><span>‘표절’, ‘토론’이 어느 책 몇 장에</span></a>
+      <a href="#reco"><b>맞춤 추천</b><span>우리 수업 조건에 맞는 교재</span></a>
+      <a href="#mine" class="kw"><b>강원대 교재와 비교</b><span>31종 순위, 강점, 겹치는 장</span></a>
     </div>
   </section>
   <section class="filters" aria-label="검색과 분류">
@@ -232,6 +234,7 @@ function viewBook(b) {
   <div class="dact">
     <button class="btn" data-pick="${esc(b.id)}" aria-pressed="${on}">${on ? '비교에서 빼기' : '비교에 담기'}</button>
     <a class="btn solid" href="#compare">나란히 비교로 가기</a>
+    <a class="btn" href="#plan-${esc(b.id)}">15주 강의계획서 초안</a>
   </div>`;
 }
 
@@ -351,6 +354,7 @@ function viewMine() {
       <li>${esc(KW.authors)} · ${esc(KW.version)}</li>
       <li>${esc(KW.structure)} · ${KW.pages}쪽 · ${esc(KW.aiText)}</li>
     </ul>
+    <p style="margin:14px 0 0"><a class="btn" href="#plan-kw">15주 강의계획서 초안</a> <a class="btn" href="#glance">31종 지도표에서 보기</a></p>
   </section>
   <div id="kwFind">${kwFindings()}</div>
   <div id="mineOut"></div>
@@ -412,11 +416,211 @@ function drawMine() {
 }
 
 /* ---------- 라우팅 ---------- */
+/* ---------- 한눈에 보기: 지도표 · 판매 순위 · 대학 지도 ---------- */
+const UNI = {
+  '서울대학교': [37.4599, 126.9519], '충남대학교': [36.3664, 127.3445], '충북대학교': [36.6286, 127.4565],
+  '부산외국어대학교': [35.2645, 129.0889], '호남대학교': [35.1714, 126.7986], '동서대학교': [35.1456, 129.0074],
+  '울산대학교': [35.5437, 129.2563], '한경국립대학교': [37.0122, 127.2637], '경기대학교': [37.3007, 127.0353],
+  '서울과학기술대학교': [37.6317, 127.0773], '한양대학교': [37.5577, 127.0453], '인천대학교': [37.3754, 126.6328],
+  '성신여자대학교': [37.5911, 127.0221], '서강대학교': [37.5509, 126.941], '홍익대학교 세종캠퍼스': [36.6213, 127.2875],
+  '국민대학교': [37.6107, 126.9971], '건국대학교 글로컬캠퍼스': [36.9727, 127.8724], '경북대학교': [35.8889, 128.6104],
+  '경희대학교': [37.5966, 127.0518], '중앙대학교': [37.5049, 126.957], '가톨릭관동대학교': [37.738, 128.877],
+  '강원대학교': [37.8692, 127.7449]
+};
+const REGION = {
+  '서울': ['서울대학교', '서울과학기술대학교', '한양대학교', '성신여자대학교', '서강대학교', '국민대학교', '경희대학교', '중앙대학교'],
+  '경기·인천': ['경기대학교', '한경국립대학교', '인천대학교'],
+  '강원': ['강원대학교', '가톨릭관동대학교'],
+  '충청': ['충남대학교', '충북대학교', '홍익대학교 세종캠퍼스', '건국대학교 글로컬캠퍼스'],
+  '경상': ['경북대학교', '울산대학교', '부산외국어대학교', '동서대학교'],
+  '전라': ['호남대학교']
+};
+const merc = l => Math.log(Math.tan(Math.PI / 4 + l * Math.PI / 360));
+const proj = ([la, lo]) => [93 * (lo - 126.15) + 74, -5371.034 * merc(la) + 3930.06];
+
+function mapHtml() {
+  if (!window.KMAP) return '';
+  const by = {};
+  BOOKS.forEach(b => { if (b.school && UNI[b.school]) (by[b.school] = by[b.school] || []).push(b); });
+  const pts = Object.entries(UNI).map(([u, ll]) => {
+    const [x, y] = proj(ll), bs = by[u] || [], kw = u === '강원대학교';
+    if (!bs.length && !kw) return '';
+    const r = kw ? 9 : 5 + bs.length * 2;
+    const tip = kw ? '강원대학교: AI 시대의 대학 국어 (집필 중)' : `${u}: ${bs.map(b => b.title).join(', ')}`;
+    return `<a href="${kw ? '#mine' : '#b-' + esc(bs[0].id)}" class="mpt${kw ? ' kw' : ''}" data-u="${esc(u)}"><circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${r}"><title>${esc(tip)}</title></circle></a>`;
+  }).join('');
+  const side = Object.entries(REGION).map(([rg, us]) => `<div class="rg"><h4>${rg}</h4><ul>${us.map(u => {
+    if (u === '강원대학교') return `<li class="kw" data-u="${esc(u)}"><b>강원대학교</b><a href="#mine">AI 시대의 대학 국어 (집필 중)</a></li>`;
+    const bs = by[u] || []; if (!bs.length) return '';
+    return `<li data-u="${esc(u)}"><b>${esc(u)}</b>${bs.map(b => `<a href="#b-${esc(b.id)}">${esc(fullTitle(b))}</a>`).join('')}</li>`;
+  }).join('')}</ul></div>`).join('');
+  return `<div class="mapwrap"><svg class="kmap" viewBox="${KMAP.viewBox}" role="img" aria-label="교재를 펴낸 대학 지도">
+    ${KMAP.paths.map(([id, d]) => `<path d="${d}"/>`).join('')}${pts}</svg>
+    <div class="mapside">${side}</div></div>
+  <p class="note">점 크기 = 그 대학 교재 수. 빨간 점 = 강원대. 대학 출판·편찬 교재만 표시(시중 교재 제외). 지도: svg-maps(CC BY 4.0).</p>`;
+}
+
+function heatHtml() {
+  const kwB = kwBook();
+  const all = [kwB, ...BOOKS].map(b => ({b, e: evalOf(b)}));
+  const cols = [...AREAS.map(([k, l]) => [k, SHORT[k]]), ['tasks', '과제'], ['ai', 'AI']];
+  const sk = st.heat || 'total';
+  const val = (o, k) => k === 'total' ? o.e.total : k === 'ai' ? ai(o.b)[2] : k === 'tasks' ? (o.b.tasks || 0) : (o.b.areas[k] || 0);
+  all.sort((x, y) => val(y, sk) - val(x, sk) || y.e.total - x.e.total);
+  const lvCls = v => ['h0', 'h1', 'h2'][v];
+  const aiCls = v => v >= 3 ? 'h2' : v >= 1 ? 'h1' : 'h0';
+  const aiTxt = v => ['', '언급', '제목', '단원', '중심'][v];
+  const cnt = k => BOOKS.filter(b => (k === 'ai' ? ai(b)[2] >= 3 : k === 'tasks' ? b.tasks === 2 : b.areas[k] === 2)).length;
+  const head = `<tr><th class="hb">교재 <small>(열 이름을 누르면 정렬)</small></th>${cols.map(([k, l]) => `<th><button class="hs${sk === k ? ' on' : ''}" data-heat="${k}">${l}</button></th>`).join('')}<th><button class="hs${sk === 'total' ? ' on' : ''}" data-heat="total">점수</button></th></tr>
+  <tr class="hcnt"><td>30종 중 ‘다룸’</td>${cols.map(([k]) => `<td>${cnt(k)}</td>`).join('')}<td></td></tr>`;
+  const rows = all.map(({b, e}) => `<tr${b.id === 'kw' ? ' class="kwrow"' : ''}><th class="hb"><a href="${b.id === 'kw' ? '#mine' : '#b-' + esc(b.id)}">${esc(b.id === 'kw' ? '강원대 『AI 시대의 대학 국어』' : b.title)}</a><small>${esc(b.id === 'kw' ? '강원대 (집필 중)' : who(b))}</small></th>${cols.map(([k]) => {
+    if (k === 'ai') { const v = ai(b)[2]; return `<td class="${aiCls(v)}" title="${ai(b)[0]}">${aiTxt(v)}</td>`; }
+    const v = k === 'tasks' ? (b.tasks || 0) : (b.areas[k] || 0);
+    return `<td class="${lvCls(v)}" title="${['없음', '일부', '다룸'][v]}"></td>`;
+  }).join('')}<td class="hsc"><b>${e.total}</b></td></tr>`).join('');
+  return `<div class="hlegend"><span class="hk h2"></span>다룸 <span class="hk h1"></span>일부 <span class="hk h0"></span>없음</div>
+  <div class="scroll"><table class="heat"><thead>${head}</thead><tbody>${rows}</tbody></table></div>`;
+}
+
+function salesHtml() {
+  const rows = BOOKS.map(b => ({b, y: M(b).yes24.index || 0, a: M(b).aladin.point || 0})).sort((x, y) => y.y - x.y || y.a - x.a);
+  const maxY = Math.max(...rows.map(r => r.y)), maxA = Math.max(...rows.map(r => r.a));
+  const asof = M(BOOKS[0]).asof;
+  return `<p class="note">YES24 판매지수 순. ${esc(asof.replace(/-/g, '.'))} 수집. 판매지수는 최근 판매량에 가중치를 둔 서점 지표.</p>
+  <ol class="sales">${rows.map((r, i) => `<li><span class="rk${i < 3 ? ' top' : ''}">${i + 1}</span><a href="#b-${esc(r.b.id)}">${esc(fullTitle(r.b))}<small>${esc(who(r.b))}</small></a>
+    <span class="sb"><i style="width:${maxY ? 100 * r.y / maxY : 0}%"></i></span><b>${r.y ? nf(r.y) : '—'}</b><span class="sa">알라딘 ${r.a ? nf(r.a) : '—'}</span></li>`).join('')}</ol>`;
+}
+
+function viewGlance() {
+  $('#app').innerHTML = `
+  <section class="cmphead"><h1>한눈에 보기</h1><p>31종을 한 화면에. 표의 칸이나 지도의 점을 누르면 그 교재로 이동.</p></section>
+  <nav class="jump"><a href="#g-heat">영역 지도표</a><a href="#g-sales">판매 순위</a><a href="#g-map">대학 지도</a></nav>
+  <section id="g-heat"><h2 class="h2s">영역 지도표</h2>${heatHtml()}</section>
+  <section id="g-sales"><h2 class="h2s">판매 순위</h2>${salesHtml()}</section>
+  <section id="g-map"><h2 class="h2s">교재를 펴낸 대학</h2>${mapHtml()}</section>`;
+}
+
+/* ---------- 단원 찾기 ---------- */
+const FIND_CHIPS = ['표절', '인용', '토론', '발표', '자기소개서', '요약', '개요', '서평', '보고서', '맞춤법', '퇴고', 'AI', '프롬프트', '이메일', '기획서'];
+function findHtml(q) {
+  q = (q || '').trim();
+  if (!q) return '<p class="note">위 검색창에 단어를 넣거나 예시 단어를 누르세요.</p>';
+  const re = new RegExp(q.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'), 'i');
+  const hl = t => esc(t).replace(new RegExp(esc(q).replace(/[.*+?^${}()|[\]\\]/g, '\\$&'), 'gi'), m => `<mark>${m}</mark>`);
+  const books = [kwBook(), ...BOOKS];
+  const res = books.map(b => {
+    const lines = b.toc.map(l => ({t: l.trim(), d: l.length - l.trimStart().length}));
+    const hits = [];
+    lines.forEach((l, i) => {
+      if (!re.test(l.t)) return;
+      let par = ''; for (let j = i - 1; j >= 0; j--) if (lines[j].d < l.d) { par = lines[j].t; break; }
+      hits.push({t: l.t, par});
+    });
+    return {b, hits};
+  }).filter(r => r.hits.length).sort((x, y) => (x.b.id === 'kw' ? -1 : y.b.id === 'kw' ? 1 : 0) || y.hits.length - x.hits.length);
+  const total = res.reduce((s, r) => s + r.hits.length, 0);
+  if (!res.length) return `<p class="fsum">‘${esc(q)}’: 31종 목차에 없음.</p>`;
+  return `<p class="fsum">‘${esc(q)}’: <b>${res.length}</b>종 목차에서 <b>${total}</b>개 항목</p>
+  <div class="fres">${res.map(({b, hits}) => `<article${b.id === 'kw' ? ' class="kw"' : ''}><h3><a href="${b.id === 'kw' ? '#mine' : '#b-' + esc(b.id)}">${esc(b.id === 'kw' ? '강원대 『AI 시대의 대학 국어』' : fullTitle(b))}</a> <small>${esc(b.id === 'kw' ? '강원대 (집필 중)' : who(b))} · ${hits.length}곳</small></h3>
+    <ul>${hits.map(h => `<li>${h.par ? `<span class="par">${esc(h.par)} ›</span> ` : ''}${hl(h.t)}</li>`).join('')}</ul></article>`).join('')}</div>`;
+}
+function viewFind() {
+  $('#app').innerHTML = `
+  <section class="cmphead"><h1>단원 찾기</h1><p>31종 목차 전체에서 단원 이름을 찾음. 다른 대학은 이 주제를 몇 장에서 어떻게 다루나.</p></section>
+  <div class="fbox"><input id="fq" type="search" placeholder="예: 표절, 토론, 자기소개서" value="${esc(st.fq || '')}" autocomplete="off">
+  <div class="fchips">${FIND_CHIPS.map(w => `<button class="chip" data-fw="${w}" aria-pressed="${st.fq === w}">${w}</button>`).join('')}</div></div>
+  <div id="fout">${findHtml(st.fq)}</div>`;
+  const inp = $('#fq');
+  inp.addEventListener('input', () => { st.fq = inp.value; $('#fout').innerHTML = findHtml(st.fq); document.querySelectorAll('[data-fw]').forEach(c => c.setAttribute('aria-pressed', c.dataset.fw === st.fq)); });
+}
+
+/* ---------- 맞춤 추천 ---------- */
+const NEEDS = [...AREAS.map(([k, l]) => [k, l]), ['tasks', '학습 활동, 과제'], ['aiu', 'AI 단원']];
+const hasNeed = (b, k) => k === 'aiu' ? ai(b)[2] >= 3 : k === 'tasks' ? b.tasks === 2 : b.areas[k] === 2;
+function recoHtml() {
+  const need = st.rneed || [], maxP = +st.rpage || 0, from = +st.ryear || 0;
+  if (!need.length && !maxP && !from) return '<p class="note">조건을 하나 이상 고르면 맞는 순서대로 보여 줌.</p>';
+  const pool = BOOKS.filter(b => (!maxP || (b.pages && b.pages <= maxP)) && (!from || yr(b) >= from));
+  const res = pool.map(b => ({b, ok: need.filter(k => hasNeed(b, k)).length})).sort((x, y) => y.ok - x.ok || evalOf(y.b).total - evalOf(x.b).total).slice(0, 10);
+  if (!res.length) return '<p class="fsum">조건에 맞는 교재 없음. 쪽수나 연도 조건을 풀어 보세요.</p>';
+  const full = res.filter(r => r.ok === need.length).length;
+  return `<p class="fsum">${need.length ? `고른 조건 ${need.length}개를 모두 갖춘 교재 <b>${full}</b>종.` : ''} 맞는 순 상위 ${res.length}종.</p>
+  <ol class="reco">${res.map(({b, ok}, i) => `<li><span class="rk${ok === need.length && need.length ? ' top' : ''}">${i + 1}</span><div><h3><a href="#b-${esc(b.id)}">${esc(fullTitle(b))}</a> <small>${esc(who(b))} · ${esc(b.date.slice(0, 4))} · ${b.pages ? b.pages + '쪽' : ''} · 평가 ${evalOf(b).total}점</small></h3>
+    ${need.length ? `<p class="rok"><b>${ok}/${need.length}</b> ${need.map(k => `<span class="${hasNeed(b, k) ? 'y' : 'n'}">${hasNeed(b, k) ? '✓' : '✗'} ${esc(NEEDS.find(n => n[0] === k)[1])}</span>`).join('')}</p>` : ''}</div>
+    <button class="btn sm" data-pick="${esc(b.id)}" aria-pressed="${picks.includes(b.id)}">${picks.includes(b.id) ? '비교에서 빼기' : '비교에 담기'}</button></li>`).join('')}</ol>`;
+}
+function viewReco() {
+  const need = st.rneed || [];
+  $('#app').innerHTML = `
+  <section class="cmphead"><h1>맞춤 추천</h1><p>우리 수업에 꼭 필요한 것을 고르면, 그 조건을 많이 갖춘 교재부터 보여 줌.</p></section>
+  <div class="filters">
+    <span class="fl">꼭 있어야 할 것</span><div class="fv">${NEEDS.map(([k, l]) => `<button class="chip" data-rn="${k}" aria-pressed="${need.includes(k)}">${l}</button>`).join('')}</div>
+    <span class="fl">쪽수</span><div class="fv">${[['0', '상관없음'], ['250', '250쪽 이하'], ['300', '300쪽 이하'], ['350', '350쪽 이하']].map(([v, l]) => `<button class="chip" data-rp="${v}" aria-pressed="${String(st.rpage || '0') === v}">${l}</button>`).join('')}</div>
+    <span class="fl">출간</span><div class="fv">${[['0', '전체'], ['2024', '2024년 이후'], ['2025', '2025년 이후']].map(([v, l]) => `<button class="chip" data-ry="${v}" aria-pressed="${String(st.ryear || '0') === v}">${l}</button>`).join('')}</div>
+  </div>
+  <div id="rout">${recoHtml()}</div>`;
+}
+
+/* ---------- 15주 강의계획서 ---------- */
+const SKIP = /^(머리말|서문|머리글|책머리|들어가며|들어가는|일러두기|차례|목차|참고\s?문헌|찾아보기|부록|별첨|정답|제시문|집필진|「|나가며|강의를 시작|생성형 AI 시대의 대학 글쓰기$)/;
+function planUnits(b) {
+  const L = b.toc.map(l => ({t: l.trim(), d: l.length - l.trimStart().length}));
+  const top = L.filter(l => l.d === 0 && !SKIP.test(l.t));
+  let lvl = 0;
+  if (top.length < 6 && L.some(l => l.d === 1)) lvl = 1;
+  const units = [];
+  let cur = null, part = '';
+  L.forEach(l => {
+    if (l.d < lvl) { part = l.t; cur = null; return; }
+    if (l.d === lvl) { if (SKIP.test(l.t)) { cur = null; return; } cur = {t: l.t, part, subs: []}; units.push(cur); return; }
+    if (cur && l.d === lvl + 1) cur.subs.push(l.t);
+  });
+  return units;
+}
+function planWeeks(b) {
+  const u = planUnits(b), N = 12;
+  if (!u.length) return [];
+  let groups = [];
+  if (u.length <= N) {
+    const w = u.map(x => ({x, n: 1}));
+    let left = N - u.length;
+    while (left > 0) { const t = w.slice().sort((a, c) => (c.x.subs.length + 1) / (c.n + 1) - (a.x.subs.length + 1) / (a.n + 1))[0]; t.n++; left--; }
+    w.forEach(({x, n}) => { const per = Math.ceil(x.subs.length / n) || 0; for (let i = 0; i < n; i++) groups.push({title: x.t + (n > 1 ? ` (${i + 1}/${n})` : ''), part: x.part, subs: x.subs.slice(i * per, (i + 1) * per)}); });
+  } else {
+    const per = u.length / N;
+    for (let i = 0; i < N; i++) { const s = u.slice(Math.round(i * per), Math.round((i + 1) * per)); groups.push({title: s.map(x => x.t).join(' / '), part: s[0].part, subs: s.flatMap(x => x.subs).slice(0, 6)}); }
+  }
+  const weeks = [{w: 1, title: '오리엔테이션', subs: ['수업 목표와 평가 방법 안내', '진단 글쓰기']}];
+  groups.slice(0, 6).forEach((g, i) => weeks.push({w: i + 2, ...g}));
+  weeks.push({w: 8, title: '중간 평가', subs: ['중간 과제 제출 또는 시험'], ex: true});
+  groups.slice(6, 12).forEach((g, i) => weeks.push({w: i + 9, ...g}));
+  weeks.push({w: 15, title: '기말 평가', subs: ['기말 과제 제출 및 발표'], ex: true});
+  return weeks;
+}
+function viewPlan(b) {
+  const isKw = b.id === 'kw', name = isKw ? '강원대 『AI 시대의 대학 국어』' : fullTitle(b);
+  const weeks = planWeeks(b);
+  const txt = weeks.map(w => `${w.w}주\t${w.title}\t${(w.subs || []).join(', ')}`).join('\n');
+  $('#app').innerHTML = `
+  <section class="cmphead"><h1>15주 강의계획서 초안</h1><p><b>${esc(name)}</b> 목차로 만든 초안. 1주 오리엔테이션, 8주 중간, 15주 기말 평가.</p>
+  <p class="dact" style="margin:12px 0 0"><button class="btn solid" id="cpy">표 복사하기</button> <a class="btn" href="${isKw ? '#mine' : '#b-' + esc(b.id)}">← 교재로 돌아가기</a></p></section>
+  <div class="scroll"><table class="minet plan"><thead><tr><th>주차</th><th>단원</th><th>세부 내용</th></tr></thead><tbody>${weeks.map(w => `<tr${w.ex ? ' class="ex"' : ''}><td>${w.w}주</td><th>${w.part && !w.ex ? `<small>${esc(w.part)}</small>` : ''}${esc(w.title)}</th><td>${(w.subs || []).map(esc).join(', ')}</td></tr>`).join('')}</tbody></table></div>
+  <p class="note">교재 목차 분량에 맞춰 주차를 나눔. 복사한 표는 한글·워드·엑셀에 바로 붙여 넣을 수 있음.</p>`;
+  $('#cpy').addEventListener('click', () => {
+    const done = () => { $('#cpy').textContent = '복사됨 ✓'; };
+    try { navigator.clipboard.writeText('주차\t단원\t세부 내용\n' + txt).then(done, () => {}); } catch (e) {}
+  });
+}
+
 function route() {
   const h = location.hash.slice(1) || 'list';
-  ['#navList', '#navCmp', '#navMine'].forEach(s => $(s) && $(s).removeAttribute('aria-current'));
+  ['#navList', '#navGl', '#navFind', '#navReco', '#navCmp', '#navMine'].forEach(s => $(s) && $(s).removeAttribute('aria-current'));
   if (h.startsWith('b-') && byId(h.slice(2))) viewBook(byId(h.slice(2)));
   else if (h === 'compare' || h === 'compare/go') { $('#navCmp').setAttribute('aria-current', 'page'); viewCompare(h === 'compare/go'); }
+  else if (h === 'glance') { $('#navGl').setAttribute('aria-current', 'page'); viewGlance(); }
+  else if (h === 'find') { $('#navFind').setAttribute('aria-current', 'page'); viewFind(); }
+  else if (h === 'reco') { $('#navReco').setAttribute('aria-current', 'page'); viewReco(); }
+  else if (h.startsWith('plan-')) { const id = h.slice(5); const b = id === 'kw' ? kwBook() : byId(id); if (b) viewPlan(b); else viewList(); }
   else if (h === 'mine') { $('#navMine').setAttribute('aria-current', 'page'); viewMine(); }
   else { $('#navList').setAttribute('aria-current', 'page'); viewList(); }
 }
@@ -424,6 +628,14 @@ const rerender = () => { const y = scrollY; route(); scrollTo(0, y); };
 
 document.addEventListener('click', e => {
   const t = e.target.closest('button'); if (!t) return;
+  if (t.dataset.heat) { st.heat = t.dataset.heat; const y = scrollY; viewGlance(); scrollTo(0, y); return; }
+  if (t.dataset.fw) { st.fq = st.fq === t.dataset.fw ? '' : t.dataset.fw; $('#fq').value = st.fq; $('#fout').innerHTML = findHtml(st.fq); document.querySelectorAll('[data-fw]').forEach(c => c.setAttribute('aria-pressed', c.dataset.fw === st.fq)); return; }
+  if (t.dataset.rn || t.dataset.rp || t.dataset.ry) {
+    if (t.dataset.rn) { const k = t.dataset.rn, n = st.rneed || []; st.rneed = n.includes(k) ? n.filter(x => x !== k) : [...n, k]; }
+    if (t.dataset.rp) st.rpage = t.dataset.rp;
+    if (t.dataset.ry) st.ryear = t.dataset.ry;
+    const y = scrollY; viewReco(); scrollTo(0, y); return;
+  }
   if (t.dataset.sel) {
     const id = t.dataset.sel;
     if (picks.includes(id)) picks = picks.filter(x => x !== id);
@@ -453,7 +665,7 @@ addEventListener('claude:export', e => e.detail.setRows('#app', BOOKS.map(b => O
   목차: b.toc.map(t => t.trim()).join(' / '), 출처: b.sources.map(s => s.url).join(' ')
 }))));
 
-Promise.all(['data/books.json', 'data/excluded.json'].map(u => fetch(u + '?v=20261219o', {cache: 'no-cache'}).then(r => { if (!r.ok) throw new Error(u); return r.json(); })))
+Promise.all(['data/books.json', 'data/excluded.json'].map(u => fetch(u + '?v=20261219p', {cache: 'no-cache'}).then(r => { if (!r.ok) throw new Error(u); return r.json(); })))
   .then(([b, x]) => { BOOKS = b; EXCL = x; picks = picks.filter(byId); savePicks(); route(); })
   .catch(() => { $('#app').innerHTML = '<p class="empty">교재 데이터 불러오기 실패. 파일을 바로 열었다면 로컬 서버나 GitHub Pages로 열기 (README 참고).</p>'; });
 }
