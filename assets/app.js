@@ -113,7 +113,7 @@ function viewList() {
       <li>대상: 대학생 대상 교양국어(대학 글쓰기·사고와 표현·말하기) 교재</li>
       <li>근거: 교보문고·YES24 원문 목차, 출판사 소개</li>
       <li>시장 반응: YES24·알라딘·교보문고 판매 지표, 독자 리뷰</li>
-      <li>쓰는 법: 교재 클릭 → 상세 분석 / 최대 ${MAX}권 담기 → 표 비교 / ‘내 교재와 비교’에서 집필 중인 교재 대조</li>
+      <li>쓰는 법: 교재 클릭 → 상세 분석 / 최대 ${MAX}권 담기 → 표 비교 / ‘강원대 교재와 비교’에서 집필 중인 강원대 교재 대조</li>
     </ul>
     <div class="stats">
       <div><strong>${n}</strong>교재</div>
@@ -247,14 +247,14 @@ function viewMine() {
   const medPages = median(BOOKS.map(b => b.pages)), medPrice = median(BOOKS.map(priceNum));
   $('#app').innerHTML = `
   <section class="cmphead">
-    <h1>내 교재와 비교</h1>
+    <h1>강원대 교재와 비교</h1>
     <ul class="lead">
-      <li>집필 중인 교재의 영역·분량·AI 대응 입력 → 30종 대비 위치 확인</li>
+      <li>집필 중인 강원대 교재의 영역·분량·AI 대응 입력 → 30종 대비 위치 확인</li>
       <li>입력값은 이 브라우저에만 저장(서버 전송 없음)</li>
     </ul>
   </section>
   <form id="mineForm" class="mine" onsubmit="return false">
-    <div class="mf"><label>교재 이름</label><input name="title" value="${esc(m.title)}" placeholder="예: 대학 글쓰기와 AI"></div>
+    <div class="mf"><label>교재 이름</label><input name="title" value="${esc(m.title)}" placeholder="예: 강원대학교 대학 글쓰기"></div>
     <div class="mf"><label>쪽수</label><input name="pages" inputmode="numeric" value="${esc(m.pages)}" placeholder="30종 중앙값 ${medPages}"></div>
     <div class="mf"><label>정가(원)</label><input name="price" inputmode="numeric" value="${esc(m.price)}" placeholder="30종 중앙값 ${medPrice}"></div>
     <div class="mf"><label>본문 구성(장 수)</label><input name="chapters" inputmode="numeric" value="${esc(m.chapters)}" placeholder="예: 12"></div>
@@ -290,9 +290,9 @@ function drawMine() {
   const pg = BOOKS.map(b => b.pages).filter(Boolean), pr = BOOKS.map(priceNum).filter(Boolean);
   $('#mineOut').innerHTML = `
   <h2 class="h2s">영역별 비교${m.title ? ` · ${esc(m.title)}` : ''}</h2>
-  <div class="scroll"><table class="minet"><thead><tr><th>영역</th><th>내 교재</th><th>30종 중 ‘다룸’ 비율</th><th>판단</th></tr></thead><tbody>${rows}</tbody></table></div>
+  <div class="scroll"><table class="minet"><thead><tr><th>영역</th><th>강원대 교재</th><th>30종 중 ‘다룸’ 비율</th><th>판단</th></tr></thead><tbody>${rows}</tbody></table></div>
   <h2 class="h2s">분량·가격·AI</h2>
-  <div class="scroll"><table class="minet"><thead><tr><th>항목</th><th>내 교재</th><th>30종 기준</th></tr></thead><tbody>
+  <div class="scroll"><table class="minet"><thead><tr><th>항목</th><th>강원대 교재</th><th>30종 기준</th></tr></thead><tbody>
     <tr><th>쪽수</th><td>${mp ? mp + '쪽' : '—'}</td><td>중앙값 ${medPages}쪽 (최소 ${Math.min(...pg)} · 최대 ${Math.max(...pg)})</td></tr>
     <tr><th>정가</th><td>${mpr ? nf(mpr) + '원' : '—'}</td><td>중앙값 ${nf(medPrice)}원 (최저 ${nf(Math.min(...pr))} · 최고 ${nf(Math.max(...pr))})</td></tr>
     <tr><th>본문 구성</th><td>${+m.chapters ? +m.chapters + '장' : '—'}</td><td>교재별 ‘본문 구성’은 목록·상세 화면 참고</td></tr>
