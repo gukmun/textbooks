@@ -17,6 +17,7 @@ const AREA_GROUPS = [
   ['기반 지식', ['norms', 'cite'], '어문 규범: 맞춤법·띄어쓰기·표준어·문장 / 인용·연구 윤리: 인용·주석·참고문헌·표절']
 ];
 const AMAX = AREAS.length * 2;
+const SHORT = {read: '읽기', process: '쓰기 기초', academic: '학술 글', practical: '실용 글', speak: '말하기', norms: '어문 규범', cite: '연구 윤리'};
 const LV = {2: ['다룸', 'y'], 1: ['일부', 'p'], 0: ['목차·소개에 없음', 'n']};
 const AI = {
   whole:   ['책 전체가 AI', 'hot', 4],
@@ -93,14 +94,14 @@ const chips = (f, opts, cur, counts) => opts.map(o => `<button class="chip" data
 
 function card(b) {
   const a = ai(b), on = picks.includes(b.id);
-  const dots = AREAS.map(([k, l]) => { const v = b.areas[k]; return `<i class="dot ${LV[v][1]}" title="${l}: ${LV[v][0]}"></i>`; }).join('');
-  const covered = AREAS.filter(([k]) => b.areas[k] === 2).map(([, l]) => l).join(' · ') || '‘다룸’ 영역 없음';
+  const dots = AREAS.map(([k, l]) => { const v = b.areas[k] || 0; return `<span class="ar ${LV[v][1]}" title="${l}: ${LV[v][0]}">${SHORT[k]}</span>`; }).join('');
+  const covered = AREAS.filter(([k]) => b.areas[k] === 2).map(([k]) => SHORT[k]).join(' · ');
   return `<article class="card${b.id === 'kw' ? ' kwcard' : ''}">
     <div class="c-meta"><span>${esc(b.date.slice(0, 7).replace('-', '.'))}</span><span>${esc(who(b))}</span><span class="evs">평가 ${evalOf(b).total}점</span></div>
     <h3><a href="${b.href || '#b-' + esc(b.id)}">${esc(b.title)}</a>${b.edition ? ` <small class="ed">${esc(b.edition)}</small>` : ''}</h3>
     <dl class="c-facts"><dt>구성</dt><dd>${esc(b.structure)}</dd><dt>분량</dt><dd>${b.pages ? b.pages + '쪽' : '—'} · ${esc(b.price)}</dd><dt>사용처</dt><dd>${esc(b.usedAt)}</dd></dl>
     <div class="tags"><span class="ai ${a[1]}">${a[0]}</span><span class="tag">${esc(b.kind)}</span><span class="tag">${esc(b.focus)}</span></div>
-    <div class="dots" aria-label="영역 요약">${dots}<small>${covered}</small></div>
+    <p class="cov"><b>다루는 영역 ${AREAS.filter(([k]) => b.areas[k] === 2).length}/7</b> ${covered}</p>
     <p>${esc(b.summary)}</p>
     ${b.id === 'kw' ? '<div class="mline"><span>미출간 원고 · 판매·리뷰 자료 없음</span></div>' : `<div class="mline"><span>YES24 판매지수 <b>${nf(M(b).yes24.index)}</b></span><span>알라딘 <b>${nf(M(b).aladin.point)}</b></span><span>리뷰 <b>${revTotal(b)}</b>건</span></div>`}
     <div class="foot">
@@ -145,7 +146,7 @@ function viewList() {
       <button class="btn reset" data-reset="1">조건 초기화</button>
     </div>
   </section>
-  <div class="legend"><i class="dot y"></i>다룸 <i class="dot p"></i>일부 <i class="dot n"></i>목차·소개에 없음 · 점 순서: ${AREAS.map(([, l]) => l).join(' → ')}</div>
+  
   <details class="excl"><summary>평가 점수 기준 (100점)</summary>${rubricHtml()}</details>
   <div class="list" id="list"></div>
   ${EXCL.length ? `<details class="excl"><summary>제외한 교재 ${EXCL.length}건과 이유</summary><ul>${EXCL.map(x => `<li><b>${esc(x.title)}</b> — ${esc(x.reason)}${x.url ? ` <a href="${esc(x.url)}" target="_blank" rel="noopener">출처</a>` : ''}</li>`).join('')}</ul></details>` : ''}`;
@@ -250,19 +251,33 @@ const ROWS = [
   ['살펴볼 점', b => (b.watch || []).map(esc).join('<br>') || '—'],
   ['분석', b => `<a href="#b-${esc(b.id)}">상세 분석 보기</a>`]
 ];
-function viewCompare() {
+let cmpMsg = '';
+function viewCompare(go) {
   const sel = picks.map(byId).filter(Boolean);
-  const rest = BOOKS.filter(b => !picks.includes(b.id)).sort((a, b) => b.date.localeCompare(a.date) || a.title.localeCompare(b.title, 'ko'));
+  if (go && sel.length >= 2) {
+    $('#app').innerHTML = `
+  <section class="cmphead">
+    <h1>나란히 비교</h1>
+    <p>${sel.length}권 비교 결과. <a class="btn sm" href="#compare">← 다시 고르기</a></p>
+  </section>
+  <div class="scroll"><table><thead><tr><th></th>${sel.map(b => `<th>${esc(fullTitle(b))}<br><small>${esc(who(b))}</small></th>`).join('')}</tr></thead>
+  <tbody>${ROWS.map(([k, f]) => `<tr><th>${k}</th>${sel.map(b => `<td>${f(b)}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`;
+    return;
+  }
+  const all = [...BOOKS].sort((a, b) => b.date.localeCompare(a.date) || a.title.localeCompare(b.title, 'ko'));
+  const n = sel.length;
   $('#app').innerHTML = `
   <section class="cmphead">
     <h1>나란히 비교</h1>
-    <p>${sel.length ? `${sel.length}권 비교 중.${sel.length < MAX ? ` ${MAX - sel.length}권 더 담기 가능.` : ''}` : `아래에서 최대 ${MAX}권 선택.`}</p>
+    <p>비교할 교재를 2~${MAX}권 눌러 선택한 뒤 <b>비교하기</b>를 누르세요. 다시 누르면 선택이 풀려요.</p>
   </section>
-  ${sel.length ? `<div class="picks">${sel.map(b => `<span class="pick">${esc(fullTitle(b))}<button data-pick="${esc(b.id)}" aria-label="${esc(b.title)} 빼기">✕</button></span>`).join('')}</div>
-  <div class="scroll"><table><thead><tr><th></th>${sel.map(b => `<th>${esc(fullTitle(b))}<br><small>${esc(who(b))}</small></th>`).join('')}</tr></thead>
-  <tbody>${ROWS.map(([k, f]) => `<tr><th>${k}</th>${sel.map(b => `<td>${f(b)}</td>`).join('')}</tr>`).join('')}</tbody></table></div>` : ''}
-  ${sel.length < MAX ? `<h2 style="font-size:20px;margin:24px 0 12px">교재 담기 <small class="count">최신순</small></h2>
-  <div class="add">${rest.map(b => `<button data-pick="${esc(b.id)}">${esc(fullTitle(b))}<small>${esc(b.date.slice(0, 7).replace('-', '.'))} · ${esc(who(b))} · ${esc(b.structure)} · ${ai(b)[0]}</small></button>`).join('')}</div>` : ''}`;
+  <div class="selbar">
+    <span><b>${n}</b> / ${MAX}권 선택${n ? ': ' + sel.map(b => esc(b.title)).join(', ') : ''}</span>
+    <span>${n ? '<button class="btn sm" data-clear="1">선택 해제</button>' : ''}<a class="btn go${n >= 2 ? '' : ' off'}" href="${n >= 2 ? '#compare/go' : '#compare'}" aria-disabled="${n < 2}">비교하기 →</a></span>
+  </div>
+  ${cmpMsg ? `<p class="selmsg">${cmpMsg}</p>` : ''}
+  <div class="add">${all.map(b => { const i = picks.indexOf(b.id); return `<button class="${i >= 0 ? 'on' : ''}" data-sel="${esc(b.id)}" aria-pressed="${i >= 0}">${i >= 0 ? `<em class="selno">${i + 1}</em>` : ''}${esc(fullTitle(b))}<small>${esc(b.date.slice(0, 7).replace('-', '.'))} · ${esc(who(b))} · ${esc(b.structure)} · ${ai(b)[0]}</small></button>`; }).join('')}</div>`;
+  cmpMsg = '';
 }
 
 /* ---------- 강원대 교재와 비교 ---------- */
@@ -399,7 +414,7 @@ function route() {
   const h = location.hash.slice(1) || 'list';
   ['#navList', '#navCmp', '#navMine'].forEach(s => $(s) && $(s).removeAttribute('aria-current'));
   if (h.startsWith('b-') && byId(h.slice(2))) viewBook(byId(h.slice(2)));
-  else if (h === 'compare') { $('#navCmp').setAttribute('aria-current', 'page'); viewCompare(); }
+  else if (h === 'compare' || h === 'compare/go') { $('#navCmp').setAttribute('aria-current', 'page'); viewCompare(h === 'compare/go'); }
   else if (h === 'mine') { $('#navMine').setAttribute('aria-current', 'page'); viewMine(); }
   else { $('#navList').setAttribute('aria-current', 'page'); viewList(); }
 }
@@ -407,7 +422,14 @@ const rerender = () => { const y = scrollY; route(); scrollTo(0, y); };
 
 document.addEventListener('click', e => {
   const t = e.target.closest('button'); if (!t) return;
-  if (t.dataset.pick) { togglePick(t.dataset.pick); rerender(); }
+  if (t.dataset.sel) {
+    const id = t.dataset.sel;
+    if (picks.includes(id)) picks = picks.filter(x => x !== id);
+    else if (picks.length >= MAX) cmpMsg = `최대 ${MAX}권까지 선택할 수 있어요. 선택된 교재를 다시 눌러 해제한 뒤 고르세요.`;
+    else picks.push(id);
+    savePicks(); rerender();
+  } else if (t.dataset.clear) { picks = []; savePicks(); rerender(); }
+  else if (t.dataset.pick) { togglePick(t.dataset.pick); rerender(); }
   else if (t.dataset.reset) { Object.assign(st, {q: '', yr: '전체', kind: '전체', focus: '전체', ai: '전체', need: [], sort: 'new'}); rerender(); }
   else if (t.dataset.need) {
     const k = t.dataset.need;
@@ -429,7 +451,7 @@ addEventListener('claude:export', e => e.detail.setRows('#app', BOOKS.map(b => O
   목차: b.toc.map(t => t.trim()).join(' / '), 출처: b.sources.map(s => s.url).join(' ')
 }))));
 
-Promise.all(['data/books.json', 'data/excluded.json'].map(u => fetch(u + '?v=20261219g', {cache: 'no-cache'}).then(r => { if (!r.ok) throw new Error(u); return r.json(); })))
+Promise.all(['data/books.json', 'data/excluded.json'].map(u => fetch(u + '?v=20261219j', {cache: 'no-cache'}).then(r => { if (!r.ok) throw new Error(u); return r.json(); })))
   .then(([b, x]) => { BOOKS = b; EXCL = x; picks = picks.filter(byId); savePicks(); route(); })
   .catch(() => { $('#app').innerHTML = '<p class="empty">교재 데이터 불러오기 실패. 파일을 바로 열었다면 로컬 서버나 GitHub Pages로 열기 (README 참고).</p>'; });
 }
