@@ -348,3 +348,4 @@ footer p{margin:0;font-size:14px;line-height:1.7;max-width:none}
 .plan thead th{min-width:0}
 .plan th:nth-child(2),.plan tbody th{width:40%}
 .mapwrap{grid-template-columns:minmax(280px,480px) 1fr}
+.lv.y,.lv.n{white-space:normal;line-height:1.4;display:inline-block;padding:4px 8px;border-radius:8px}

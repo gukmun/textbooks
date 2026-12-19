@@ -391,7 +391,7 @@ function drawMine() {
   const mp = +m.pages || null, mpr = +String(m.price).replace(/[^0-9]/g, '') || null;
   const rows = AREAS.map(([k, l]) => {
     const c = cnt(k), p = Math.round(100 * c / n), v = +m.areas[k];
-    const flag = v < 2 && p >= 50 ? '<span class="lv n">다수 교재가 다룸</span>' : v === 2 && p < 35 ? '<span class="lv y">차별점</span>' : '';
+    const flag = v < 2 && p >= 50 ? `<span class="lv n">보완 필요: 30종 중 ${c}권이 다루는데 강원대는 ${v === 1 ? '일부만' : '안'} 다룸</span>` : v === 2 && p < 35 ? `<span class="lv y">강원대 강점: 30종 중 ${c}권만 다룸</span>` : '';
     const ev = (v === 2 && KW.areas[k] === 2 && KW.evidence[k]) ? `<br><small class="ev">${esc(KW.evidence[k])}</small>` : '';
     return `<tr><th>${l}</th><td>${LV[v] ? LV[v][0].replace('목차·소개에 없음', '없음') : '—'}${ev}</td><td><span class="pbar"><i style="width:${p}%"></i></span>${p}% (${c}권)</td><td>${flag}</td></tr>`;
   }).join('');
@@ -401,7 +401,7 @@ function drawMine() {
   const pg = BOOKS.map(b => b.pages).filter(Boolean), pr = BOOKS.map(priceNum).filter(Boolean);
   $('#mineOut').innerHTML = `
   <h2 class="h2s">영역별 비교</h2>
-  <div class="scroll"><table class="minet"><thead><tr><th>영역</th><th>강원대 교재</th><th>30종 중 ‘다룸’ 비율</th><th>판단</th></tr></thead><tbody>${rows}</tbody></table></div>
+  <div class="scroll"><table class="minet"><thead><tr><th>영역</th><th>강원대 교재</th><th>다른 교재 30종 중 다루는 책</th><th>강원대 교재의 위치</th></tr></thead><tbody>${rows}</tbody></table></div>
   <h2 class="h2s">분량·가격·AI</h2>
   <div class="scroll"><table class="minet"><thead><tr><th>항목</th><th>강원대 교재</th><th>30종 기준</th></tr></thead><tbody>
     <tr><th>쪽수</th><td>${mp ? mp + '쪽' : '—'}</td><td>중앙값 ${medPages}쪽 (최소 ${Math.min(...pg)} · 최대 ${Math.max(...pg)})</td></tr>
@@ -665,7 +665,7 @@ addEventListener('claude:export', e => e.detail.setRows('#app', BOOKS.map(b => O
   목차: b.toc.map(t => t.trim()).join(' / '), 출처: b.sources.map(s => s.url).join(' ')
 }))));
 
-Promise.all(['data/books.json', 'data/excluded.json'].map(u => fetch(u + '?v=20261219p', {cache: 'no-cache'}).then(r => { if (!r.ok) throw new Error(u); return r.json(); })))
+Promise.all(['data/books.json', 'data/excluded.json'].map(u => fetch(u + '?v=20261219q', {cache: 'no-cache'}).then(r => { if (!r.ok) throw new Error(u); return r.json(); })))
   .then(([b, x]) => { BOOKS = b; EXCL = x; picks = picks.filter(byId); savePicks(); route(); })
   .catch(() => { $('#app').innerHTML = '<p class="empty">교재 데이터 불러오기 실패. 파일을 바로 열었다면 로컬 서버나 GitHub Pages로 열기 (README 참고).</p>'; });
 }
