@@ -194,3 +194,4 @@ details.kwtoc summary,details.kwedit summary{cursor:pointer;font-weight:700;font
 .evbig{font-size:16px;margin:4px 0 12px}.evbig b{font-size:32px}.evbig small{color:var(--mute);margin-left:8px}
 .kwrow th,.kwrow td{background:var(--soft,#f3f3ef);font-weight:700}
 .rub td:nth-child(2){text-align:center}
+.card.kwcard{outline:3px solid var(--red);outline-offset:-3px}
