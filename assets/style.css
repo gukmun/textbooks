@@ -214,3 +214,5 @@ details.kwtoc summary,details.kwedit summary{cursor:pointer;font-weight:700;font
 .cov{font-size:14px;margin:8px 0;color:var(--ink)}.cov b{margin-right:6px}
 .rub2 th,.rub2 td{text-align:left!important;vertical-align:top}.rub2 tbody th{white-space:nowrap;font-weight:700;width:12em}
 .rub th,.rub td{text-align:left!important}
+.rub2{max-width:760px}.rub2 td:last-child,.rub2 th:last-child{text-align:right!important;white-space:nowrap}
+.rub2 td:nth-child(2){width:60%}
