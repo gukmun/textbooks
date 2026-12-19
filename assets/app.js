@@ -20,12 +20,12 @@ const AMAX = AREAS.length * 2;
 const SHORT = {read: '읽기', process: '쓰기 기초', academic: '학술 글', practical: '실용 글', speak: '말하기', norms: '어문 규범', cite: '연구 윤리'};
 const LV = {2: ['다룸', 'y'], 1: ['일부', 'p'], 0: ['목차·소개에 없음', 'n']};
 const AI = {
-  whole:   ['책 전체가 AI', 'hot', 4],
-  chapter: ['AI 장 있음', 'hot', 3],
+  whole:   ['AI 중심 교재', 'hot', 4],
+  chapter: ['AI 단원 있음', 'hot', 3],
   section: ['AI 절 있음', 'hot', 3],
-  title:   ['제목에 AI', 'warm', 2],
-  topic:   ['AI를 읽기 주제로', 'warm', 1],
-  mention: ['소개에서 언급', 'cool', 1],
+  title:   ['AI는 제목에만', 'warm', 2],
+  topic:   ['AI를 읽기 글감으로', 'warm', 1],
+  mention: ['AI는 책 소개에만', 'cool', 1],
   none:    ['AI 없음', 'none', 0]
 };
 const KINDS = ['대학 교재', '시중 교재', '교수자용 참고서'];
@@ -81,8 +81,8 @@ function match(b) {
   if (st.yr === '2020~2022년' && y > 2022) return false;
   if (st.kind !== '전체' && b.kind !== st.kind) return false;
   if (st.focus !== '전체' && b.focus !== st.focus) return false;
-  if (st.ai === 'AI 장·절 이상' && ai(b)[2] < 3) return false;
-  if (st.ai === 'AI 언급 이상' && ai(b)[2] < 1) return false;
+  if (st.ai === 'AI 단원 있음' && ai(b)[2] < 3) return false;
+  if (st.ai === 'AI 조금이라도' && ai(b)[2] < 1) return false;
   if (st.ai === 'AI 없음' && ai(b)[2] > 0) return false;
   if (st.need.length && !st.need.every(k => b.areas[k] === 2)) return false;
   const q = st.q.trim().toLowerCase();
@@ -125,7 +125,7 @@ function viewList() {
     <div class="stats">
       <div><strong>${n}</strong>교재</div>
       <div><strong>${uniN}</strong>대학</div>
-      <div class="hot"><strong>${aiN}</strong>AI 장·절 이상</div>
+      <div class="hot"><strong>${aiN}</strong>AI 단원 있음</div>
       <div><strong>${newN}</strong>2025년 이후 출간</div>
     </div>
   </section>
@@ -135,7 +135,7 @@ function viewList() {
     <span class="fl">유형</span><div class="fv">${chips('kind', ['전체', ...KINDS], st.kind, o => countBy('kind', o))}</div>
     <span class="fl">과목 성격</span><div class="fv">${chips('focus', ['전체', ...FOCUS], st.focus, o => countBy('focus', o))}</div>
     <span class="fl">출간</span><div class="fv">${chips('yr', ['전체', '2025~2026년', '2023~2024년', '2020~2022년'], st.yr)}</div>
-    <span class="fl">AI</span><div class="fv">${chips('ai', ['전체', 'AI 장·절 이상', 'AI 언급 이상', 'AI 없음'], st.ai)}</div>
+    <span class="fl">AI</span><div class="fv">${chips('ai', ['전체', 'AI 단원 있음', 'AI 조금이라도', 'AI 없음'], st.ai)}</div>
     <span class="fl">꼭 다룰 영역</span><div class="fv">${AREAS.map(([k, l]) => `<button class="chip" data-need="${k}" aria-pressed="${st.need.includes(k)}">${l}</button>`).join('')}</div>
     <span class="fl">정렬</span>
     <div class="fv fv-end">
@@ -158,7 +158,7 @@ const score = b => AREAS.reduce((s, [k]) => s + (b.areas[k] || 0), 0);
 /* 평가 점수: 교재 내용만. 100점 = 영역 범위 70 + AI 대응 30 */
 const RUBRIC = [
   ['국어 7개 영역', 70, `위 7개 영역 점수 합(최대 ${AMAX}점)을 70점으로 환산`],
-  ['AI 글쓰기', 20, '책 전체가 AI 20점, AI 장이나 절 15점, 제목에만 AI 10점, 소개에서 언급 5점, 없음 0점']
+  ['AI 글쓰기', 20, 'AI 중심 교재 20점, AI 단원 15점, 제목에만 10점, 책 소개에만 5점, 없음 0점']
 ];
 const evalOf = b => {
   const area = Math.round(score(b) / AMAX * 70 * 10) / 10;
@@ -171,7 +171,7 @@ const rubricHtml = () => `<table class="minet rub2"><thead><tr><th>항목</th><t
 <tr><th>학습 활동, 과제</th><td>연습문제, 실습 과제, 활동, 프로젝트, 활동지</td><td>10점</td></tr>
 <tr><th>AI 글쓰기</th><td>AI 활용법, AI 윤리, AI와 함께 쓰기</td><td>20점</td></tr>
 <tr><th>합계</th><td></td><td><b>100점</b></td></tr></tbody></table>
-<ul class="kwlist note"><li>10점 항목: 장으로 다루면 10점, 일부만 다루면 5점, 없으면 0점</li><li>AI 글쓰기: 책 전체가 AI면 20점, AI 장이나 절이 있으면 15점, 제목에만 있으면 10점, 소개에서 언급만 하면 5점</li><li>교재 목차와 출판사 소개로 판정. 판매량, 가격, 출간 연도는 넣지 않음</li></ul>`;
+<ul class="kwlist note"><li>10점 항목: 장으로 다루면 10점, 일부만 다루면 5점, 없으면 0점</li><li>AI 글쓰기: AI 중심 교재면 20점, AI 장이나 절이 있으면 15점, 제목에만 있으면 10점, 책 소개에만 나오면 5점</li><li>교재 목차와 출판사 소개로 판정. 판매량, 가격, 출간 연도는 넣지 않음</li></ul>`;
 const desc = (f) => (a, b) => (f(b) ?? -1) - (f(a) ?? -1);
 function sorter() {
   const tie = (a, b) => b.date.localeCompare(a.date) || a.title.localeCompare(b.title, 'ko');
@@ -362,7 +362,7 @@ function viewMine() {
     <div class="mf"><label>쪽수</label><input name="pages" inputmode="numeric" value="${esc(m.pages)}"></div>
     <div class="mf"><label>정가(원)</label><input name="price" inputmode="numeric" value="${esc(m.price)}" placeholder="미정"></div>
     <div class="mf"><label>본문 장 수</label><input name="chapters" inputmode="numeric" value="${esc(m.chapters)}"></div>
-    <div class="mf"><label>AI 대응</label>${selHtml('ai', m.ai, [['whole', '책 전체에 AI'], ['chapter', 'AI 장 있음'], ['section', 'AI 절 있음'], ['mention', '언급 정도'], ['none', '없음']])}</div>
+    <div class="mf"><label>AI 대응</label>${selHtml('ai', m.ai, [['whole', 'AI 중심 교재'], ['chapter', 'AI 단원 있음'], ['section', 'AI 절 있음'], ['mention', 'AI는 책 소개에만'], ['none', '없음']])}</div>
     ${AREAS.map(([k, l]) => `<div class="mf"><label>${l}</label>${selHtml('a-' + k, m.areas[k], [[2, '다룸'], [1, '일부'], [0, '없음']])}</div>`).join('')}
   </form>
   <button class="btn sm" id="kwReset" type="button">원고 값으로 되돌리기</button>
@@ -403,7 +403,7 @@ function drawMine() {
     <tr><th>쪽수</th><td>${mp ? mp + '쪽' : '—'}</td><td>중앙값 ${medPages}쪽 (최소 ${Math.min(...pg)} · 최대 ${Math.max(...pg)})</td></tr>
     <tr><th>정가</th><td>${mpr ? nf(mpr) + '원' : '—'}</td><td>중앙값 ${nf(medPrice)}원 (최저 ${nf(Math.min(...pr))} · 최고 ${nf(Math.max(...pr))})</td></tr>
     <tr><th>본문 구성</th><td>${+m.chapters ? +m.chapters + '장' : '—'}</td><td>교재별 ‘본문 구성’은 목록·상세 화면 참고</td></tr>
-    <tr><th>AI 장·절 이상</th><td>${(AI[m.ai] || AI.none)[0]}</td><td>전체 ${aiShare}% · 2025년 이후 출간 ${aiNew}%</td></tr>
+    <tr><th>AI 단원 있음</th><td>${(AI[m.ai] || AI.none)[0]}</td><td>전체 ${aiShare}% · 2025년 이후 출간 ${aiNew}%</td></tr>
     <tr><th>영역 점수(0~${AMAX})</th><td>${myScore}</td><td>중앙값 ${median(BOOKS.map(score))}</td></tr>
   </tbody></table></div>
   <h2 class="h2s">구성이 가장 비슷한 교재 5종</h2>
@@ -453,7 +453,7 @@ addEventListener('claude:export', e => e.detail.setRows('#app', BOOKS.map(b => O
   목차: b.toc.map(t => t.trim()).join(' / '), 출처: b.sources.map(s => s.url).join(' ')
 }))));
 
-Promise.all(['data/books.json', 'data/excluded.json'].map(u => fetch(u + '?v=20261219n', {cache: 'no-cache'}).then(r => { if (!r.ok) throw new Error(u); return r.json(); })))
+Promise.all(['data/books.json', 'data/excluded.json'].map(u => fetch(u + '?v=20261219o', {cache: 'no-cache'}).then(r => { if (!r.ok) throw new Error(u); return r.json(); })))
   .then(([b, x]) => { BOOKS = b; EXCL = x; picks = picks.filter(byId); savePicks(); route(); })
   .catch(() => { $('#app').innerHTML = '<p class="empty">교재 데이터 불러오기 실패. 파일을 바로 열었다면 로컬 서버나 GitHub Pages로 열기 (README 참고).</p>'; });
 }
