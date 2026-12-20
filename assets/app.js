@@ -99,7 +99,7 @@ function card(b) {
   return `<article class="card${b.id === 'kw' ? ' kwcard' : ''}">
     <div class="c-meta"><span>${esc(b.date.slice(0, 7).replace('-', '.'))}</span><span>${esc(who(b))}</span><span class="evs">평가 ${evalOf(b).total}점</span></div>
     <h3><a href="${b.href || '#b-' + esc(b.id)}">${esc(b.title)}</a>${b.edition ? ` <small class="ed">${esc(b.edition)}</small>` : ''}</h3>
-    <dl class="c-facts"><dt>구성</dt><dd>${esc(b.structure)}</dd><dt>분량</dt><dd>${b.pages ? b.pages + '쪽' : '—'} · ${esc(b.price)}</dd><dt>사용처</dt><dd>${esc(b.usedAt)}</dd></dl>
+    <dl class="c-facts"><dt>구성</dt><dd>${esc(b.structure)}</dd><dt>분량</dt><dd>${pgTxt(b)} · ${esc(b.price)}</dd><dt>사용처</dt><dd>${esc(b.usedAt)}</dd></dl>
     <div class="tags"><span class="ai ${a[1]}">${a[0]}</span><span class="tag">${esc(b.kind)}</span><span class="tag">${esc(b.focus)}</span></div>
     <p class="cov"><b>다루는 영역 ${AREAS.filter(([k]) => b.areas[k] === 2).length}/7</b> ${covered}</p>
     <p>${esc(b.summary)}</p>
@@ -216,7 +216,7 @@ function viewBook(b) {
       <dt>본문 구성</dt><dd>${esc(b.structure)}</dd>
       <dt>출판사</dt><dd>${esc(b.publisher)}</dd>
       <dt>출간일</dt><dd>${esc(b.date)}${b.dateNote ? `<br><small>${esc(b.dateNote)}</small>` : ''}</dd>
-      <dt>쪽수</dt><dd>${b.pages ? b.pages + '쪽' : '—'}</dd>
+      <dt>쪽수</dt><dd>${pgTxt(b)}</dd>
       <dt>정가</dt><dd>${esc(b.price)}</dd>
       <dt>ISBN</dt><dd>${esc(b.isbn)}</dd>
     </dl>
@@ -245,7 +245,7 @@ const ROWS = [
   ['학습 활동, 과제', b => `${['없음', '일부', '있음'][b.tasks || 0]}${b.tasksNote ? `<br><small>${esc(b.tasksNote)}</small>` : ''}`],
   ['평가 점수', b => { const e = evalOf(b); return `<b>${e.total}점</b> <br><small>국어 영역 ${e.area}점, 과제 ${e.task}점, AI ${e.ai}점</small>`; }],
   ['본문 구성', b => esc(b.structure)],
-  ['쪽수 · 정가', b => `${b.pages ? b.pages + '쪽' : '—'} · ${esc(b.price)}`],
+  ['쪽수 · 정가', b => `${pgTxt(b)} · ${esc(b.price)}`],
   ['AI 대응', b => `<span class="lv y">${ai(b)[0]}</span><br>${esc(b.ai.note)}`],
   ...AREAS.map(([k, l]) => [l, b => `${cell(b, k)}${b.areaNotes && b.areaNotes[k] ? `<br><small>${esc(b.areaNotes[k])}</small>` : ''}`]),
   ['판매 지표', b => `YES24 판매지수 ${nf(M(b).yes24.index)}<br>알라딘 세일즈포인트 ${nf(M(b).aladin.point)}<br><small>${esc(M(b).asof)} 기준</small>`],
@@ -287,14 +287,15 @@ function viewCompare(go) {
 /* ---------- 강원대 교재와 비교 ---------- */
 const KW = {
   title: 'AI 시대의 대학 국어', subtitle: '읽고, 쓰고, 말하는 힘', authors: '남기택·최도식·김영일 (강원대학교 자유전공학부)',
-  version: '2026년 12월 19일 원고', pages: 376, price: '', chapters: 21, ai: 'chapter',
+  version: '2026년 12월 19일 원고', pages: 376, bodyPages: 309, appxPages: 58, price: '', chapters: 21, ai: 'chapter',
   structure: '5부 21장 + 부록 5',
   aiText: 'AI 전용 3장(2·17·18장) + 모든 장에 ‘AI 연계 활동’ + 과제마다 AI 사용 수준(사용 불가·보조 허용·적극 활용) 표시',
   areas: {read: 2, process: 2, academic: 2, practical: 2, speak: 2, norms: 2, cite: 2},
   evidence: {process: '7장 문장 다듬기와 고쳐 쓰기 · 8장 글의 구상과 개요 · 12장 글의 기술 양식', read: '9장 자료와 매체 읽기 · 10장 비판적 읽기 · 11장 요약과 논평', speak: '19장 발표 · 20장 토론', norms: '4~7장 맞춤법·띄어쓰기·표준어·문장', cite: '3장 글쓰기의 윤리: 인용과 표절', academic: '13장 논증하는 글 · 14장 학술 보고서 · 15장 서평과 비평문', practical: '16장 성찰 에세이와 자기소개서 · 21장 정책 제안서'},
   toc: ['머리말', '들어가며: 대학에서 읽고 쓰고 말한다는 것', '제1부 AI 시대의 교양과 글쓰기', ' 1장 글쓰기는 왜 필요한가', ' 2장 생성형 AI의 이해와 윤리', ' 3장 글쓰기의 윤리: 인용과 표절', '제2부 대학 글쓰기의 기초', ' 4장 한글 맞춤법의 원리: 소리와 형태', ' 5장 헷갈리는 말과 띄어쓰기', ' 6장 표준어, 외래어 표기, 문장 부호', ' 7장 문장 다듬기와 고쳐 쓰기', '제3부 글의 구상과 자료 활용', ' 8장 글의 구상과 개요', ' 9장 자료와 매체 읽기', ' 10장 비판적 읽기', ' 11장 요약과 논평', '제4부 학술적 글쓰기의 실제', ' 12장 글의 기술 양식과 설명하는 글', ' 13장 논증하는 글', ' 14장 학술 보고서', ' 15장 서평과 비평문', ' 16장 성찰 에세이와 자기소개서', ' 17장 AI와 함께 과제 쓰기', ' 18장 AI로 고치고 평가받기', '제5부 프레젠테이션과 발표', ' 19장 발표', ' 20장 토론', ' 21장 글쓰기 프로젝트: AI와 함께 푸는 우리 지역 문제', '부록', ' 부록 1. 자주 틀리는 표기 모음', ' 부록 2. 평가 기준표', ' 부록 3. 활동지', ' 부록 4. 정답과 해설', ' 부록 5. 참고문헌']
 };
-const kwBook = () => ({tasks: 2, tasksNote: '모든 장에 ‘AI 연계 활동’, 부록 활동지·평가 기준표·정답과 해설.', id: 'kw', href: '#mine', title: KW.title, edition: '집필 중 원고', date: '2026-12-19', school: '강원대학교 삼척캠퍼스', publisher: '', structure: KW.structure, pages: +mine.pages || KW.pages, price: mine.price ? nf(+String(mine.price).replace(/[^0-9]/g, '')) + '원' : '정가 미정', usedAt: '강원대학교 삼척캠퍼스 (집필 중)', kind: '대학 교재', focus: '글쓰기+말하기', ai: {level: mine.ai}, areas: {...mine.areas}, summary: '남기택·최도식·김영일 지음. ' + KW.aiText + '.', market: null, toc: KW.toc});
+const pgTxt = b => b.pages ? `${b.pages}쪽${b.bodyPages ? ` (본문 ${b.bodyPages}쪽)` : ''}` : '—';
+const kwBook = () => ({tasks: 2, tasksNote: '모든 장에 ‘AI 연계 활동’, 부록 활동지·평가 기준표·정답과 해설.', id: 'kw', href: '#mine', title: KW.title, edition: '집필 중 원고', date: '2026-12-19', school: '강원대학교 삼척캠퍼스', publisher: '', structure: KW.structure, pages: +mine.pages || KW.pages, bodyPages: KW.bodyPages, price: mine.price ? nf(+String(mine.price).replace(/[^0-9]/g, '')) + '원' : '정가 미정', usedAt: '강원대학교 삼척캠퍼스 (집필 중)', kind: '대학 교재', focus: '글쓰기+말하기', ai: {level: mine.ai}, areas: {...mine.areas}, summary: '남기택·최도식·김영일 지음. ' + KW.aiText + '.', market: null, toc: KW.toc});
 const kwMine = () => ({title: KW.title, pages: String(KW.pages), price: KW.price, chapters: String(KW.chapters), ai: KW.ai, areas: {...KW.areas}});
 let mine = null;
 try { mine = JSON.parse(localStorage.getItem('gy-mine-kw3') || 'null'); } catch (e) {}
@@ -327,7 +328,7 @@ function kwFindings() {
   <ul class="kwlist">
     <li><b>영역</b>: 7개 영역을 모두 장 단위로 다룸. 30종 중 7개 모두 ‘다룸’인 교재 ${all6}권. 6개 ‘다룸’인 교재 ${five.length}권(${five.map(link).join(', ')})</li>
     <li><b>AI</b>: 30종 중 본문에 AI 장·절이 있는 교재 ${aiBody}권, AI 없음 ${aiNone}권. 책 전체가 AI인 ${whole.length}권(${whole.map(link).join(', ')})은 읽기 자료·말하기 없음</li>
-    <li><b>분량</b>: ${KW.pages}쪽 · ${KW.chapters}장. 30종 최대 ${maxP.pages}쪽(${link(maxP)}), 중앙값 ${median(BOOKS.map(b => b.pages))}쪽. 장 수도 30종보다 많음</li>
+    <li><b>분량</b>: 전체 ${KW.pages}쪽(본문 ${KW.bodyPages}쪽, 부록 ${KW.appxPages}쪽) · ${KW.chapters}장. 30종 최대 ${maxP.pages}쪽(${link(maxP)}), 중앙값 ${median(BOOKS.map(b => b.pages))}쪽. 장 수도 30종보다 많음</li>
   </ul>
   <h2 class="h2s">30종에서 드문 강점</h2>
   <ul class="kwlist">
@@ -352,7 +353,8 @@ function viewMine() {
     <dl class="kwfacts">
       <dt>지은이</dt><dd>남기택, 최도식, 김영일 (강원대학교 자유전공학부)</dd>
       <dt>원고</dt><dd>2026년 12월 19일</dd>
-      <dt>구성</dt><dd>5부 21장, 부록 5 (${KW.pages}쪽)</dd>
+      <dt>구성</dt><dd>5부 21장, 부록 5</dd>
+      <dt>분량</dt><dd>전체 ${KW.pages}쪽 (본문 ${KW.bodyPages}쪽, 부록 ${KW.appxPages}쪽)</dd>
       <dt>AI</dt><dd>AI 전용 3장(2장, 17장, 18장), 모든 장에 AI 연계 활동</dd>
       <dt>과제</dt><dd>과제마다 AI 사용 수준 표시 (사용 불가, 보조 허용, 적극 활용)</dd>
     </dl>
@@ -594,9 +596,9 @@ function planWeeks(b) {
   }
   const weeks = [{w: 1, title: '오리엔테이션', subs: ['수업 목표와 평가 방법 안내', '진단 글쓰기']}];
   groups.slice(0, 6).forEach((g, i) => weeks.push({w: i + 2, ...g}));
-  weeks.push({w: 8, title: '중간 평가', subs: ['중간 과제 제출 또는 시험'], ex: true});
+  weeks.push({w: 8, title: '중간 평가', subs: [], ex: true});
   groups.slice(6, 12).forEach((g, i) => weeks.push({w: i + 9, ...g}));
-  weeks.push({w: 15, title: '기말 평가', subs: ['기말 과제 제출 및 발표'], ex: true});
+  weeks.push({w: 15, title: '기말 평가', subs: [], ex: true});
   return weeks;
 }
 function viewPlan(b) {
@@ -667,7 +669,7 @@ addEventListener('claude:export', e => e.detail.setRows('#app', BOOKS.map(b => O
   목차: b.toc.map(t => t.trim()).join(' / '), 출처: b.sources.map(s => s.url).join(' ')
 }))));
 
-Promise.all(['data/books.json', 'data/excluded.json'].map(u => fetch(u + '?v=20261219t', {cache: 'no-cache'}).then(r => { if (!r.ok) throw new Error(u); return r.json(); })))
+Promise.all(['data/books.json', 'data/excluded.json'].map(u => fetch(u + '?v=20261219u', {cache: 'no-cache'}).then(r => { if (!r.ok) throw new Error(u); return r.json(); })))
   .then(([b, x]) => { BOOKS = b; EXCL = x; picks = picks.filter(byId); savePicks(); route(); })
   .catch(() => { $('#app').innerHTML = '<p class="empty">교재 데이터 불러오기 실패. 파일을 바로 열었다면 로컬 서버나 GitHub Pages로 열기 (README 참고).</p>'; });
 }
