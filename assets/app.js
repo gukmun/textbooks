@@ -97,7 +97,7 @@ function card(b) {
   const dots = AREAS.map(([k, l]) => { const v = b.areas[k] || 0; return `<span class="ar ${LV[v][1]}" title="${l}: ${LV[v][0]}">${SHORT[k]}</span>`; }).join('');
   const covered = AREAS.filter(([k]) => b.areas[k] === 2).map(([k]) => SHORT[k]).join(' · ');
   return `<article class="card${b.id === 'kw' ? ' kwcard' : ''}">
-    <div class="c-meta"><span>${esc(b.date.slice(0, 7).replace('-', '.'))}</span><span>${esc(who(b))}</span><span class="evs">평가 ${evalOf(b).total}점</span></div>
+    <div class="c-meta"><span>${esc(b.date.slice(0, 7).replace('-', '.'))}</span><span>${esc(who(b))}</span></div>
     <h3><a href="${b.href || '#b-' + esc(b.id)}">${esc(b.title)}</a>${b.edition ? ` <small class="ed">${esc(b.edition)}</small>` : ''}</h3>
     <dl class="c-facts"><dt>구성</dt><dd>${esc(b.structure)}</dd><dt>분량</dt><dd>${pgTxt(b)} · ${esc(b.price)}</dd><dt>사용처</dt><dd>${esc(b.usedAt)}</dd></dl>
     <div class="tags"><span class="ai ${a[1]}">${a[0]}</span><span class="tag">${esc(b.kind)}</span><span class="tag">${esc(b.focus)}</span></div>
@@ -134,7 +134,7 @@ function viewList() {
   <section class="lbar" aria-label="검색과 정렬">
     <input id="q" type="search" placeholder="교재 이름, 대학, 저자, 목차로 찾기" value="${esc(st.q)}" aria-label="검색">
       <select class="chip" id="sort" aria-label="정렬">
-        ${[['new', '최신순'], ['eval', '평가 점수 높은 순'], ['old', '오래된 순'], ['title', '제목 가나다순'], ['school', '대학 가나다순'], ['cover', '다루는 영역 많은 순'], ['pages', '쪽수 많은 순'], ['price', '정가 낮은 순'], ['yes', 'YES24 판매지수 높은 순'], ['ala', '알라딘 세일즈포인트 높은 순'], ['rev', '리뷰 많은 순']].map(([v, l]) => `<option value="${v}"${st.sort === v ? ' selected' : ''}>${l}</option>`).join('')}
+        ${[['new', '최신순'], ['old', '오래된 순'], ['title', '제목 가나다순'], ['school', '대학 가나다순'], ['cover', '다루는 영역 많은 순'], ['pages', '쪽수 많은 순'], ['price', '정가 낮은 순'], ['yes', 'YES24 판매지수 높은 순'], ['ala', '알라딘 세일즈포인트 높은 순'], ['rev', '리뷰 많은 순']].map(([v, l]) => `<option value="${v}"${st.sort === v ? ' selected' : ''}>${l}</option>`).join('')}
       </select>
     <span id="count" class="count"></span>
   </section>
@@ -222,7 +222,7 @@ function viewBook(b) {
     </dl>
   </section>
   <section class="sec"><h2>한눈에</h2><p>${esc(b.summary)}</p></section>
-  ${(() => { const e = evalOf(b); return `<section class="sec"><h2>평가 점수</h2><div><p class="evbig"><b>${e.total}</b>점 / 100 <small>30종 중 ${rankOf(b, 'total')}위</small></p><table class="minet"><tbody>${[['국어 7개 영역', e.area, 70], ['학습 활동, 과제', e.task, 10], ['AI 글쓰기', e.ai, 20]].map(([l, v, p]) => `<tr><th>${l}</th><td><span class="pbar"><i style="width:${100 * v / p}%"></i></span>${v} / ${p}</td></tr>`).join('')}${b.tasksNote ? `<p class="note">학습 활동, 과제: ${esc(b.tasksNote)}</p>` : ''}</tbody></table><details><summary class="note">점수 기준 보기</summary>${rubricHtml()}</details></div></section>`; })()}
+  ${b.tasksNote ? `<section class="sec"><h2>학습 활동, 과제</h2><div><p>${['없음', '일부', '장마다 있음'][b.tasks || 0]}</p><p class="note">${esc(b.tasksNote)}</p></div></section>` : ''}
   <section class="sec"><h2>AI 대응</h2><div class="aibox"><strong>${a[0]}</strong>${esc(b.ai.note)}</div></section>
   <section class="sec"><h2>다루는 영역</h2><div>${cov}</div></section>
   <section class="sec"><h2>목차</h2><div><p class="note" style="margin-top:0">본문 구성: <b>${esc(b.structure)}</b></p>${tocHtml(b)}<p class="note">${b.tocNote ? esc(b.tocNote) : '교보문고·YES24 게재 목차 전체.'}</p></div></section>
@@ -243,7 +243,6 @@ const ROWS = [
   ['유형 · 성격', b => `${esc(b.kind)} · ${esc(b.focus)}`],
   ['출판사 · 출간일', b => `${esc(b.publisher)}<br>${esc(b.date)}`],
   ['학습 활동, 과제', b => `${['없음', '일부', '있음'][b.tasks || 0]}${b.tasksNote ? `<br><small>${esc(b.tasksNote)}</small>` : ''}`],
-  ['평가 점수', b => { const e = evalOf(b); return `<b>${e.total}점</b> <br><small>국어 영역 ${e.area}점, 과제 ${e.task}점, AI ${e.ai}점</small>`; }],
   ['본문 구성', b => esc(b.structure)],
   ['쪽수 · 정가', b => `${pgTxt(b)} · ${esc(b.price)}`],
   ['AI 대응', b => `<span class="lv y">${ai(b)[0]}</span><br>${esc(b.ai.note)}`],
@@ -313,17 +312,20 @@ function kwFindings() {
   const cnt = re => BOOKS.filter(b => tocHas(b, re)).length;
   const link = b => `<a href="#b-${esc(b.id)}">${esc(fullTitle(b))}</a>`;
   const g = by('ai-gicho-2026'), t = by('taehak-ai-2024');
-  const kwB = kwBook(), kwE = evalOf(kwB);
-  const all = [...BOOKS, kwB].sort((x, y) => evalOf(y).total - evalOf(x).total || (x.id === 'kw' ? -1 : 1));
-  const kwRank = 1 + BOOKS.filter(b => evalOf(b).total > kwE.total).length;
-  const rowsR = all.map(b => { const e = evalOf(b), r = 1 + all.filter(x => evalOf(x).total > e.total).length; const nm = b.id === 'kw' ? '강원대 『AI 시대의 대학 국어』 (원고)' : `${link(b)} <small>${esc(who(b))}</small>`; return `<tr${b.id === 'kw' ? ' class="kwrow"' : ''}><td>${r}</td><th>${nm}</th><td>${e.area}</td><td>${e.task}</td><td>${e.ai}</td><td><b>${e.total}</b></td></tr>`; }).join('');
+  const kwB = kwBook();
+  const nArea = BOOKS.filter(x => AREAS.every(([k]) => x.areas[k] === 2)).length;
+  const nTask = BOOKS.filter(x => x.tasks === 2).length;
+  const nAi = BOOKS.filter(x => ai(x)[2] >= 3).length;
+  const nAll = BOOKS.filter(x => AREAS.every(([k]) => x.areas[k] === 2) && x.tasks === 2 && ai(x)[2] >= 3).length;
   return `
-  <h2 class="h2s">평가 점수 (31종 모두 같은 기준)</h2>
-  <p class="evbig"><b>${kwE.total}</b>점 / 100 <small>31종 중 ${kwRank}위</small></p>
-  <p class="note">국어 7개 영역 70점, 학습 활동과 과제 10점, AI 글쓰기 20점.</p>
-  <details><summary class="note">점수 기준 보기</summary>${rubricHtml()}</details>
-  <details class="kwtoc" open><summary>31종 점수 순위표</summary>
-  <div class="scroll"><table class="minet rankt"><thead><tr><th>순위</th><th>교재</th><th>국어 7개 영역 (70점)</th><th>학습 활동, 과제 (10점)</th><th>AI 글쓰기 (20점)</th><th>합계 (100점)</th></tr></thead><tbody>${rowsR}</tbody></table></div></details>
+  <h2 class="h2s">30종과 같은 기준으로 본 범위</h2>
+  <div class="scroll"><table class="minet scopet"><thead><tr><th>기준</th><th>강원대 교재</th><th>30종 중 같은 교재</th></tr></thead><tbody>
+    <tr><th>국어 7개 영역(읽기, 쓰기 기초, 학술적 글쓰기, 실용적 글쓰기, 말하기, 어문 규범, 인용과 연구 윤리)을 모두 장으로 다룸</th><td>${AREAS.every(([k]) => kwB.areas[k] === 2) ? '예' : '아니요'}</td><td>${nArea}권</td></tr>
+    <tr><th>학습 활동, 과제가 장마다 있음</th><td>${kwB.tasks === 2 ? '예' : '아니요'}</td><td>${nTask}권</td></tr>
+    <tr><th>AI 단원이 있음</th><td>${ai(kwB)[2] >= 3 ? '예' : '아니요'}</td><td>${nAi}권</td></tr>
+    <tr><th>세 가지를 모두 갖춤</th><td>예</td><td>${nAll}권</td></tr>
+  </tbody></table></div>
+  <p class="note">교재 목차와 출판사 소개로 판정. 각 교재가 어느 영역을 다루는지는 <a href="#glance">한눈에 보기의 영역 지도표</a>에서 31종을 나란히 볼 수 있음.</p>
   <h2 class="h2s">한눈에 보기</h2>
   <ul class="kwlist">
     <li><b>영역</b>: 7개 영역을 모두 장 단위로 다룸. 30종 중 7개 모두 ‘다룸’인 교재 ${all6}권. 6개 ‘다룸’인 교재 ${five.length}권(${five.map(link).join(', ')})</li>
@@ -412,7 +414,7 @@ function drawMine() {
     <tr><th>정가</th><td>${mpr ? nf(mpr) + '원' : '—'}</td><td>중앙값 ${nf(medPrice)}원 (최저 ${nf(Math.min(...pr))} · 최고 ${nf(Math.max(...pr))})</td></tr>
     <tr><th>본문 구성</th><td>${+m.chapters ? +m.chapters + '장' : '—'}</td><td>교재별 ‘본문 구성’은 목록·상세 화면 참고</td></tr>
     <tr><th>AI 단원 있음</th><td>${(AI[m.ai] || AI.none)[0]}</td><td>전체 ${aiShare}% · 2025년 이후 출간 ${aiNew}%</td></tr>
-    <tr><th>영역 점수(0~${AMAX})</th><td>${myScore}</td><td>중앙값 ${median(BOOKS.map(score))}</td></tr>
+    <tr><th>장으로 다루는 국어 영역 (7개 중)</th><td>${AREAS.filter(([k]) => +m.areas[k] === 2).length}개</td><td>중앙값 ${median(BOOKS.map(b => AREAS.filter(([k]) => b.areas[k] === 2).length))}개</td></tr>
   </tbody></table></div>
   <h2 class="h2s">구성이 가장 비슷한 교재 5종</h2>
   <ol class="sim">${similar.map(({b}) => `<li><a href="#b-${esc(b.id)}">${esc(fullTitle(b))}</a> <small>${esc(who(b))} · ${esc(b.structure)} · ${ai(b)[0]}</small> <button class="btn sm" data-pick="${esc(b.id)}" aria-pressed="${picks.includes(b.id)}">${picks.includes(b.id) ? '비교에서 빼기' : '비교에 담기'}</button></li>`).join('')}</ol>
@@ -466,22 +468,23 @@ function mapHtml() {
 
 function heatHtml() {
   const kwB = kwBook();
-  const all = [kwB, ...BOOKS].map(b => ({b, e: evalOf(b)}));
+  const covN = b => AREAS.filter(([k]) => b.areas[k] === 2).length + (b.tasks === 2 ? 1 : 0) + (ai(b)[2] >= 3 ? 1 : 0);
+  const all = [kwB, ...BOOKS].map(b => ({b, e: {total: covN(b)}}));
   const cols = [...AREAS.map(([k, l]) => [k, SHORT[k]]), ['tasks', '과제'], ['ai', 'AI']];
-  const sk = st.heat || 'total';
+  const sk = st.heat || 'date';
   const val = (o, k) => k === 'total' ? o.e.total : k === 'ai' ? ai(o.b)[2] : k === 'tasks' ? (o.b.tasks || 0) : (o.b.areas[k] || 0);
-  all.sort((x, y) => val(y, sk) - val(x, sk) || y.e.total - x.e.total);
+  all.sort((x, y) => (x.b.id === 'kw' ? -1 : y.b.id === 'kw' ? 1 : 0) || (sk === 'date' ? y.b.date.localeCompare(x.b.date) : val(y, sk) - val(x, sk) || y.b.date.localeCompare(x.b.date)));
   const lvCls = v => ['h0', 'h1', 'h2'][v];
   const aiCls = v => v >= 3 ? 'h2' : v >= 1 ? 'h1' : 'h0';
   const aiTxt = v => ['', '언급', '제목', '단원', '중심'][v];
   const cnt = k => BOOKS.filter(b => (k === 'ai' ? ai(b)[2] >= 3 : k === 'tasks' ? b.tasks === 2 : b.areas[k] === 2)).length;
-  const head = `<tr><th class="hb">교재 <small>(열 이름을 누르면 정렬)</small></th>${cols.map(([k, l]) => `<th><button class="hs${sk === k ? ' on' : ''}" data-heat="${k}">${l}</button></th>`).join('')}<th><button class="hs${sk === 'total' ? ' on' : ''}" data-heat="total">점수</button></th></tr>
+  const head = `<tr><th class="hb">교재 <small>(열 이름을 누르면 정렬)</small></th>${cols.map(([k, l]) => `<th><button class="hs${sk === k ? ' on' : ''}" data-heat="${k}">${l}</button></th>`).join('')}<th><button class="hs${sk === 'total' ? ' on' : ''}" data-heat="total">다룸 수</button></th></tr>
   <tr class="hcnt"><td>30종 중 ‘다룸’</td>${cols.map(([k]) => `<td>${cnt(k)}</td>`).join('')}<td></td></tr>`;
   const rows = all.map(({b, e}) => `<tr${b.id === 'kw' ? ' class="kwrow"' : ''}><th class="hb"><a href="${b.id === 'kw' ? '#mine' : '#b-' + esc(b.id)}">${esc(b.id === 'kw' ? '강원대 『AI 시대의 대학 국어』' : b.title)}</a><small>${esc(b.id === 'kw' ? '강원대 삼척캠퍼스 (집필 중)' : who(b))}</small></th>${cols.map(([k]) => {
     if (k === 'ai') { const v = ai(b)[2]; return `<td class="${aiCls(v)}" title="${ai(b)[0]}">${aiTxt(v)}</td>`; }
     const v = k === 'tasks' ? (b.tasks || 0) : (b.areas[k] || 0);
     return `<td class="${lvCls(v)}" title="${['없음', '일부', '다룸'][v]}"></td>`;
-  }).join('')}<td class="hsc"><b>${e.total}</b></td></tr>`).join('');
+  }).join('')}<td class="hsc">${e.total}/9</td></tr>`).join('');
   return `<div class="hlegend"><span class="hk h2"></span>다룸 <span class="hk h1"></span>일부 <span class="hk h0"></span>없음</div>
   <div class="scroll"><table class="heat"><thead>${head}</thead><tbody>${rows}</tbody></table></div>`;
 }
@@ -545,11 +548,11 @@ function recoHtml() {
   const need = st.rneed || [], maxP = +st.rpage || 0, from = +st.ryear || 0;
   if (!need.length && !maxP && !from) return '<p class="note">조건을 하나 이상 고르면 맞는 순서대로 보여 줌.</p>';
   const pool = BOOKS.filter(b => (!maxP || (b.pages && b.pages <= maxP)) && (!from || yr(b) >= from));
-  const res = pool.map(b => ({b, ok: need.filter(k => hasNeed(b, k)).length})).sort((x, y) => y.ok - x.ok || evalOf(y.b).total - evalOf(x.b).total).slice(0, 10);
+  const res = pool.map(b => ({b, ok: need.filter(k => hasNeed(b, k)).length})).sort((x, y) => y.ok - x.ok || y.b.date.localeCompare(x.b.date)).slice(0, 10);
   if (!res.length) return '<p class="fsum">조건에 맞는 교재 없음. 쪽수나 연도 조건을 풀어 보세요.</p>';
   const full = res.filter(r => r.ok === need.length).length;
   return `<p class="fsum">${need.length ? `고른 조건 ${need.length}개를 모두 갖춘 교재 <b>${full}</b>종.` : ''} 맞는 순 상위 ${res.length}종.</p>
-  <ol class="reco">${res.map(({b, ok}, i) => `<li><span class="rk${ok === need.length && need.length ? ' top' : ''}">${i + 1}</span><div><h3><a href="#b-${esc(b.id)}">${esc(fullTitle(b))}</a> <small>${esc(who(b))} · ${esc(b.date.slice(0, 4))} · ${b.pages ? b.pages + '쪽' : ''} · 평가 ${evalOf(b).total}점</small></h3>
+  <ol class="reco">${res.map(({b, ok}, i) => `<li><span class="rk${ok === need.length && need.length ? ' top' : ''}">${i + 1}</span><div><h3><a href="#b-${esc(b.id)}">${esc(fullTitle(b))}</a> <small>${esc(who(b))} · ${esc(b.date.slice(0, 4))} · ${b.pages ? b.pages + '쪽' : ''}</small></h3>
     ${need.length ? `<p class="rok"><b>${ok}/${need.length}</b> ${need.map(k => `<span class="${hasNeed(b, k) ? 'y' : 'n'}">${hasNeed(b, k) ? '✓' : '✗'} ${esc(NEEDS.find(n => n[0] === k)[1])}</span>`).join('')}</p>` : ''}</div>
     <button class="btn sm" data-pick="${esc(b.id)}" aria-pressed="${picks.includes(b.id)}">${picks.includes(b.id) ? '비교에서 빼기' : '비교에 담기'}</button></li>`).join('')}</ol>`;
 }
@@ -669,7 +672,7 @@ addEventListener('claude:export', e => e.detail.setRows('#app', BOOKS.map(b => O
   목차: b.toc.map(t => t.trim()).join(' / '), 출처: b.sources.map(s => s.url).join(' ')
 }))));
 
-Promise.all(['data/books.json', 'data/excluded.json'].map(u => fetch(u + '?v=20261223a', {cache: 'no-cache'}).then(r => { if (!r.ok) throw new Error(u); return r.json(); })))
+Promise.all(['data/books.json', 'data/excluded.json'].map(u => fetch(u + '?v=20261223b', {cache: 'no-cache'}).then(r => { if (!r.ok) throw new Error(u); return r.json(); })))
   .then(([b, x]) => { BOOKS = b; EXCL = x; picks = picks.filter(byId); savePicks(); route(); })
   .catch(() => { $('#app').innerHTML = '<p class="empty">교재 데이터 불러오기 실패. 파일을 바로 열었다면 로컬 서버나 GitHub Pages로 열기 (README 참고).</p>'; });
 }

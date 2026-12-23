@@ -377,3 +377,6 @@ details.more .filters{border:0;padding-top:0}
 .rankt tbody th a{font-weight:600}
 .rankt tbody th small{display:block;color:var(--mute);font-weight:400}
 .minet td:nth-child(2){width:auto}
+.scopet thead th{min-width:0;text-align:left}
+.scopet tbody th{text-align:left;font-weight:500;width:60%}
+.scopet td,.scopet thead th:not(:first-child){text-align:center;width:20%}
