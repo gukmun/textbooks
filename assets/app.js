@@ -287,7 +287,7 @@ function viewCompare(go) {
 /* ---------- 강원대 교재와 비교 ---------- */
 const KW = {
   title: 'AI 시대의 대학 국어', subtitle: '읽고, 쓰고, 말하는 힘', authors: '남기택·최도식·김영일 (강원대학교 자유전공학부)',
-  version: '2026년 12월 19일 원고', pages: 376, bodyPages: 309, appxPages: 58, price: '', chapters: 21, ai: 'chapter',
+  version: '2026년 12월 23일 수정본', pages: 357, bodyPages: 308, appxPages: 42, price: '', chapters: 21, ai: 'chapter',
   structure: '5부 21장 + 부록 5',
   aiText: 'AI 전용 3장(2·17·18장) + 모든 장에 ‘AI 연계 활동’ + 과제마다 AI 사용 수준(사용 불가·보조 허용·적극 활용) 표시',
   areas: {read: 2, process: 2, academic: 2, practical: 2, speak: 2, norms: 2, cite: 2},
@@ -295,12 +295,12 @@ const KW = {
   toc: ['머리말', '들어가며: 대학에서 읽고 쓰고 말한다는 것', '제1부 AI 시대의 교양과 글쓰기', ' 1장 글쓰기는 왜 필요한가', ' 2장 생성형 AI의 이해와 윤리', ' 3장 글쓰기의 윤리: 인용과 표절', '제2부 대학 글쓰기의 기초', ' 4장 한글 맞춤법의 원리: 소리와 형태', ' 5장 헷갈리는 말과 띄어쓰기', ' 6장 표준어, 외래어 표기, 문장 부호', ' 7장 문장 다듬기와 고쳐 쓰기', '제3부 글의 구상과 자료 활용', ' 8장 글의 구상과 개요', ' 9장 자료와 매체 읽기', ' 10장 비판적 읽기', ' 11장 요약과 논평', '제4부 학술적 글쓰기의 실제', ' 12장 글의 기술 양식과 설명하는 글', ' 13장 논증하는 글', ' 14장 학술 보고서', ' 15장 서평과 비평문', ' 16장 성찰 에세이와 자기소개서', ' 17장 AI와 함께 과제 쓰기', ' 18장 AI로 고치고 평가받기', '제5부 프레젠테이션과 발표', ' 19장 발표', ' 20장 토론', ' 21장 글쓰기 프로젝트: AI와 함께 푸는 우리 지역 문제', '부록', ' 부록 1. 자주 틀리는 표기 모음', ' 부록 2. 평가 기준표', ' 부록 3. 활동지', ' 부록 4. 정답과 해설', ' 부록 5. 참고문헌']
 };
 const pgTxt = b => b.pages ? `${b.pages}쪽${b.bodyPages ? ` (본문 ${b.bodyPages}쪽)` : ''}` : '—';
-const kwBook = () => ({tasks: 2, tasksNote: '모든 장에 ‘AI 연계 활동’, 부록 활동지·평가 기준표·정답과 해설.', id: 'kw', href: '#mine', title: KW.title, edition: '집필 중 원고', date: '2026-12-19', school: '강원대학교 삼척캠퍼스', publisher: '', structure: KW.structure, pages: +mine.pages || KW.pages, bodyPages: KW.bodyPages, price: mine.price ? nf(+String(mine.price).replace(/[^0-9]/g, '')) + '원' : '정가 미정', usedAt: '강원대학교 삼척캠퍼스 (집필 중)', kind: '대학 교재', focus: '글쓰기+말하기', ai: {level: mine.ai}, areas: {...mine.areas}, summary: '남기택·최도식·김영일 지음. ' + KW.aiText + '.', market: null, toc: KW.toc});
+const kwBook = () => ({tasks: 2, tasksNote: '모든 장에 ‘AI 연계 활동’, 부록 활동지·평가 기준표·정답과 해설.', id: 'kw', href: '#mine', title: KW.title, edition: '집필 중 원고', date: '2026-12-23', school: '강원대학교 삼척캠퍼스', publisher: '', structure: KW.structure, pages: +mine.pages || KW.pages, bodyPages: KW.bodyPages, price: mine.price ? nf(+String(mine.price).replace(/[^0-9]/g, '')) + '원' : '정가 미정', usedAt: '강원대학교 삼척캠퍼스 (집필 중)', kind: '대학 교재', focus: '글쓰기+말하기', ai: {level: mine.ai}, areas: {...mine.areas}, summary: '남기택·최도식·김영일 지음. ' + KW.aiText + '.', market: null, toc: KW.toc});
 const kwMine = () => ({title: KW.title, pages: String(KW.pages), price: KW.price, chapters: String(KW.chapters), ai: KW.ai, areas: {...KW.areas}});
 let mine = null;
-try { mine = JSON.parse(localStorage.getItem('gy-mine-kw3') || 'null'); } catch (e) {}
+try { mine = JSON.parse(localStorage.getItem('gy-mine-kw4') || 'null'); } catch (e) {}
 if (!mine || !mine.areas) mine = kwMine();
-const saveMine = () => { try { localStorage.setItem('gy-mine-kw3', JSON.stringify(mine)); } catch (e) {} };
+const saveMine = () => { try { localStorage.setItem('gy-mine-kw4', JSON.stringify(mine)); } catch (e) {} };
 const selHtml = (name, val, opts) => `<select name="${name}">${opts.map(([v, l]) => `<option value="${v}"${String(val) === String(v) ? ' selected' : ''}>${l}</option>`).join('')}</select>`;
 const tocHas = (b, re) => b.toc.some(l => re.test(l));
 function kwFindings() {
@@ -352,7 +352,7 @@ function viewMine() {
     <p class="kwtitle">『${esc(KW.title)}』 <span>${esc(KW.subtitle)}</span></p>
     <dl class="kwfacts">
       <dt>지은이</dt><dd>남기택, 최도식, 김영일 (강원대학교 자유전공학부)</dd>
-      <dt>원고</dt><dd>2026년 12월 19일</dd>
+      <dt>원고</dt><dd>2026년 12월 23일 수정본</dd>
       <dt>구성</dt><dd>5부 21장, 부록 5</dd>
       <dt>분량</dt><dd>전체 ${KW.pages}쪽 (본문 ${KW.bodyPages}쪽, 부록 ${KW.appxPages}쪽)</dd>
       <dt>AI</dt><dd>AI 전용 3장(2장, 17장, 18장), 모든 장에 AI 연계 활동</dd>
@@ -669,7 +669,7 @@ addEventListener('claude:export', e => e.detail.setRows('#app', BOOKS.map(b => O
   목차: b.toc.map(t => t.trim()).join(' / '), 출처: b.sources.map(s => s.url).join(' ')
 }))));
 
-Promise.all(['data/books.json', 'data/excluded.json'].map(u => fetch(u + '?v=20261219u', {cache: 'no-cache'}).then(r => { if (!r.ok) throw new Error(u); return r.json(); })))
+Promise.all(['data/books.json', 'data/excluded.json'].map(u => fetch(u + '?v=20261223a', {cache: 'no-cache'}).then(r => { if (!r.ok) throw new Error(u); return r.json(); })))
   .then(([b, x]) => { BOOKS = b; EXCL = x; picks = picks.filter(byId); savePicks(); route(); })
   .catch(() => { $('#app').innerHTML = '<p class="empty">교재 데이터 불러오기 실패. 파일을 바로 열었다면 로컬 서버나 GitHub Pages로 열기 (README 참고).</p>'; });
 }
