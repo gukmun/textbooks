@@ -384,3 +384,12 @@ details.more .filters{border:0;padding-top:0}
 .sales.shead b{text-align:right;color:var(--ink);font-weight:700}
 .sales.shead .sa{text-align:right}
 @media(max-width:700px){.sales.shead{grid-template-columns:32px 1fr 70px}.sales.shead>span:nth-child(3),.sales.shead .sa{display:none}}
+.h3s{font-size:17px;margin:22px 0 8px}
+.rank9{min-width:860px}
+.rank9 thead th{min-width:0;font-size:12.5px;text-align:center;white-space:nowrap;padding:8px 4px}
+.rank9 thead th:nth-child(2){text-align:left}
+.rank9 td{text-align:center;padding:8px 4px;font-variant-numeric:tabular-nums}
+.rank9 tbody th{text-align:left;font-weight:600;min-width:260px}
+.rank9 tbody th small{display:block;font-weight:400;color:var(--mute)}
+.rank9 td.v2{color:var(--slate);font-weight:700}.rank9 td.v0{color:var(--mute);opacity:.6}
+.rank9 tr.kwrow th,.rank9 tr.kwrow td{color:var(--red);background:color-mix(in srgb,var(--red) 7%,var(--bg))}
