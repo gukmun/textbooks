@@ -493,9 +493,10 @@ function salesHtml() {
   const rows = BOOKS.map(b => ({b, y: M(b).yes24.index || 0, a: M(b).aladin.point || 0})).sort((x, y) => y.y - x.y || y.a - x.a);
   const maxY = Math.max(...rows.map(r => r.y)), maxA = Math.max(...rows.map(r => r.a));
   const asof = M(BOOKS[0]).asof;
-  return `<p class="note">YES24 판매지수 순. ${esc(asof.replace(/-/g, '.'))} 수집. 판매지수는 최근 판매량에 가중치를 둔 서점 지표.</p>
+  return `<p class="note">순위는 YES24 판매지수 기준. 오른쪽 알라딘 세일즈포인트는 다른 서점의 참고 수치(순위에는 안 씀). ${esc(asof.replace(/-/g, '.'))} 수집.</p>
+  <div class="sales shead"><span></span><span>교재</span><span></span><b>YES24<br>판매지수</b><span class="sa">알라딘<br>세일즈포인트(참고)</span></div>
   <ol class="sales">${rows.map((r, i) => `<li><span class="rk${i < 3 ? ' top' : ''}">${i + 1}</span><a href="#b-${esc(r.b.id)}">${esc(fullTitle(r.b))}<small>${esc(who(r.b))}</small></a>
-    <span class="sb"><i style="width:${maxY ? 100 * r.y / maxY : 0}%"></i></span><b>${r.y ? nf(r.y) : '—'}</b><span class="sa">알라딘 ${r.a ? nf(r.a) : '—'}</span></li>`).join('')}</ol>`;
+    <span class="sb"><i style="width:${maxY ? 100 * r.y / maxY : 0}%"></i></span><b>${r.y ? nf(r.y) : '—'}</b><span class="sa">${r.a ? nf(r.a) : '—'}</span></li>`).join('')}</ol>`;
 }
 
 function viewGlance() {
@@ -672,7 +673,7 @@ addEventListener('claude:export', e => e.detail.setRows('#app', BOOKS.map(b => O
   목차: b.toc.map(t => t.trim()).join(' / '), 출처: b.sources.map(s => s.url).join(' ')
 }))));
 
-Promise.all(['data/books.json', 'data/excluded.json'].map(u => fetch(u + '?v=20261223b', {cache: 'no-cache'}).then(r => { if (!r.ok) throw new Error(u); return r.json(); })))
+Promise.all(['data/books.json', 'data/excluded.json'].map(u => fetch(u + '?v=20261223c', {cache: 'no-cache'}).then(r => { if (!r.ok) throw new Error(u); return r.json(); })))
   .then(([b, x]) => { BOOKS = b; EXCL = x; picks = picks.filter(byId); savePicks(); route(); })
   .catch(() => { $('#app').innerHTML = '<p class="empty">교재 데이터 불러오기 실패. 파일을 바로 열었다면 로컬 서버나 GitHub Pages로 열기 (README 참고).</p>'; });
 }

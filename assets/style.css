@@ -380,3 +380,7 @@ details.more .filters{border:0;padding-top:0}
 .scopet thead th{min-width:0;text-align:left}
 .scopet tbody th{text-align:left;font-weight:500;width:60%}
 .scopet td,.scopet thead th:not(:first-child){text-align:center;width:20%}
+.sales.shead{display:grid;grid-template-columns:36px minmax(0,1.4fr) minmax(80px,1fr) 70px 110px;gap:12px;align-items:end;padding:0 0 8px;border-bottom:2px solid var(--ink);font-size:12.5px;color:var(--mute);font-weight:700;margin-top:10px}
+.sales.shead b{text-align:right;color:var(--ink);font-weight:700}
+.sales.shead .sa{text-align:right}
+@media(max-width:700px){.sales.shead{grid-template-columns:32px 1fr 70px}.sales.shead>span:nth-child(3),.sales.shead .sa{display:none}}
