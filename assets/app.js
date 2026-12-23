@@ -103,7 +103,7 @@ function card(b) {
     <div class="tags"><span class="ai ${a[1]}">${a[0]}</span><span class="tag">${esc(b.kind)}</span><span class="tag">${esc(b.focus)}</span></div>
     <p class="cov"><b>다루는 영역 ${AREAS.filter(([k]) => b.areas[k] === 2).length}/7</b> ${covered}</p>
     <p>${esc(b.summary)}</p>
-    ${b.id === 'kw' ? '<div class="mline"><span>미출간 원고 · 판매·리뷰 자료 없음</span></div>' : `<div class="mline"><span>YES24 판매지수 <b>${nf(M(b).yes24.index)}</b></span><span>알라딘 <b>${nf(M(b).aladin.point)}</b></span><span>리뷰 <b>${revTotal(b)}</b>건</span></div>`}
+    ${b.id === 'kw' ? '<div class="mline"><span>미출간 원고 · 판매·리뷰 자료 없음</span></div>' : `<div class="mline"><span>YES24 판매지수 <b>${nf(M(b).yes24.index)}</b></span><span>알라딘 세일즈포인트 <b>${nf(M(b).aladin.point)}</b></span><span>리뷰 <b>${revTotal(b)}</b>건</span></div>`}
     <div class="foot">
       <a class="btn solid" href="${b.href || '#b-' + esc(b.id)}">${b.id === 'kw' ? '30종과 비교 보기' : '분석 보기'}</a>
       ${b.id === 'kw' ? '' : `<button class="btn" data-pick="${esc(b.id)}" aria-pressed="${on}">${on ? '비교에서 빼기' : '비교에 담기'}</button>`}
@@ -520,10 +520,10 @@ function salesHtml() {
   const rows = BOOKS.map(b => ({b, y: M(b).yes24.index || 0, a: M(b).aladin.point || 0})).sort((x, y) => y.y - x.y || y.a - x.a);
   const maxY = Math.max(...rows.map(r => r.y)), maxA = Math.max(...rows.map(r => r.a));
   const asof = M(BOOKS[0]).asof;
-  return `<p class="note">순위는 YES24 판매지수 기준. 오른쪽 알라딘 세일즈포인트는 다른 서점의 참고 수치(순위에는 안 씀). ${esc(asof.replace(/-/g, '.'))} 수집.</p>
-  <div class="sales shead"><span></span><span>교재</span><span></span><b>YES24<br>판매지수</b><span class="sa">알라딘<br>세일즈포인트(참고)</span></div>
+  return `<p class="note">YES24 판매지수 순위. ${esc(asof.replace(/-/g, '.'))} 수집. 판매지수는 YES24가 최근 판매량에 가중치를 두어 매기는 수치.</p>
+  <div class="sales shead"><span></span><span>교재</span><span></span><b>YES24<br>판매지수</b></div>
   <ol class="sales">${rows.map((r, i) => `<li><span class="rk${i < 3 ? ' top' : ''}">${i + 1}</span><a href="#b-${esc(r.b.id)}">${esc(fullTitle(r.b))}<small>${esc(who(r.b))}</small></a>
-    <span class="sb"><i style="width:${maxY ? 100 * r.y / maxY : 0}%"></i></span><b>${r.y ? nf(r.y) : '—'}</b><span class="sa">${r.a ? nf(r.a) : '—'}</span></li>`).join('')}</ol>`;
+    <span class="sb"><i style="width:${maxY ? 100 * r.y / maxY : 0}%"></i></span><b>${r.y ? nf(r.y) : '—'}</b></li>`).join('')}</ol>`;
 }
 
 function viewGlance() {
@@ -700,7 +700,7 @@ addEventListener('claude:export', e => e.detail.setRows('#app', BOOKS.map(b => O
   목차: b.toc.map(t => t.trim()).join(' / '), 출처: b.sources.map(s => s.url).join(' ')
 }))));
 
-Promise.all(['data/books.json', 'data/excluded.json'].map(u => fetch(u + '?v=20261223d', {cache: 'no-cache'}).then(r => { if (!r.ok) throw new Error(u); return r.json(); })))
+Promise.all(['data/books.json', 'data/excluded.json'].map(u => fetch(u + '?v=20261223e', {cache: 'no-cache'}).then(r => { if (!r.ok) throw new Error(u); return r.json(); })))
   .then(([b, x]) => { BOOKS = b; EXCL = x; picks = picks.filter(byId); savePicks(); route(); })
   .catch(() => { $('#app').innerHTML = '<p class="empty">교재 데이터 불러오기 실패. 파일을 바로 열었다면 로컬 서버나 GitHub Pages로 열기 (README 참고).</p>'; });
 }
